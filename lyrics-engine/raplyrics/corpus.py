@@ -60,6 +60,10 @@ def key(value):
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
+def work_id(artist, title):
+    return hashlib.sha256(f"{key(artist)}\0{key(title)}".encode("utf-8")).hexdigest()[:24]
+
+
 def clean_lyrics(raw):
     raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
     lines = []
@@ -183,8 +187,10 @@ def quarantine(db, row, observed_at, reason):
     )
 
 
-def recheck_stored_rights(db, policy, observed_at, record):
-    for row in db.execute("SELECT * FROM songs").fetchall():
+def recheck_stored_rights(db, policy, observed_at, record, source_prefix=None):
+    rows = db.execute("SELECT * FROM songs WHERE ? IS NULL OR substr(source_url, 1, length(?)) = ?",
+                      (source_prefix, source_prefix, source_prefix)).fetchall()
+    for row in rows:
         grant = policy.authorization(row["artist"], row["source_url"])
         if grant is None or grant.material_kind != row["material_kind"]:
             db.execute("DELETE FROM songs WHERE song_id = ?", (row["song_id"],))
@@ -236,7 +242,7 @@ def process_row(db, policy, row, observed_at):
         quarantine(db, safe_row, observed_at, "empty_after_cleaning")
         return {"status": "empty_after_cleaning", "source_url": url, "cleaning": changes}
     digest = hashlib.sha256(lyrics.encode("utf-8")).hexdigest()
-    song_id = hashlib.sha256(f"{key(artist)}\0{key(title)}".encode("utf-8")).hexdigest()[:24]
+    song_id = work_id(artist, title)
     existing = db.execute("SELECT song_id, source_url, content_hash FROM songs WHERE song_id = ? OR source_url = ?",
                           (song_id, url)).fetchone()
     if existing and (existing["source_url"] != url or existing["song_id"] != song_id):

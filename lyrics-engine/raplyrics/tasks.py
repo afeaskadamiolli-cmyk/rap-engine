@@ -78,7 +78,7 @@ class Task:
                 ("每组句数", self.lines),
                 ("其他要求", self.constraints),
             ) if value],
-            f"提供 {self.candidates} 组互不重复的候选。",
+            f"JSON 的 candidates 数组必须恰好包含 {self.candidates} 个对象。每个对象是一组候选，组间互不重复。",
         ]
         instruction = BASELINE_TASKS[self.kind] if baseline else TASKS[self.kind]
         role = "请提供原创写作素材。" if baseline else "你是中文说唱的创作助手，提供原创写作素材。"

@@ -7,6 +7,7 @@ from pathlib import Path
 from raplyrics.comparison import compare
 from raplyrics.corpus import JsonLinesSource, Policy, collect
 from raplyrics.evaluation import evaluate, run_task
+from raplyrics.lrclib import LrclibClient, collect_lrclib
 from raplyrics.providers import provider_from_args
 from raplyrics.retrieval import Augmentation, refresh_index, search
 from raplyrics.scoring import score
@@ -77,6 +78,16 @@ def build_parser():
     intake.add_argument("--attempts", type=int, default=3)
     intake.add_argument("--min-request-interval", type=float, default=0.25)
 
+    lrclib = commands.add_parser("collect-lrclib", help="依据已核验的逐首清单从 LRCLIB 导入")
+    lrclib.add_argument("--manifest", type=Path, required=True)
+    lrclib.add_argument("--policy", type=Path, required=True)
+    lrclib.add_argument("--db", type=Path, required=True)
+    lrclib.add_argument("--report", type=Path, required=True)
+    lrclib.add_argument("--attempts", type=int, default=3)
+    lrclib.add_argument("--min-request-interval", type=float, default=1.0)
+    lrclib.add_argument("--timeout", type=float, default=20.0)
+    lrclib.add_argument("--max-retry-wait", type=float, default=60.0)
+
     index = commands.add_parser("index", help="构建或增量更新本地特征索引")
     index.add_argument("--db", type=Path, required=True)
     index.add_argument("--rebuild", action="store_true", help="先移除旧索引后重建")
@@ -128,6 +139,14 @@ def main(argv=None):
         if args.command == "search":
             result = search(args.db, query=args.query, rhyme=args.rhyme, mode=args.mode,
                             limit=args.limit, include_synthetic=args.include_synthetic)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "collect-lrclib":
+            paths = {path.resolve() for path in (args.manifest, args.policy, args.db, args.report)}
+            if len(paths) != 4:
+                raise ValueError("数据库、清单、授权规则与报告需要使用独立路径")
+            service = LrclibClient(args.min_request_interval, args.attempts, args.timeout, args.max_retry_wait)
+            result = collect_lrclib(args.manifest, Policy.load(args.policy), args.db, args.report, service)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.db.resolve() in {args.input.resolve(), args.policy.resolve(), args.report.resolve()}:

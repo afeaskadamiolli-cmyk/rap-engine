@@ -38,6 +38,17 @@ python -B lyrics-engine/lyrics.py collect --input lyrics-engine/examples/corpus-
 
 授权文件列出批准歌手、HTTPS 来源域、证据、数据类型及具体用途。每行授权与授权文件取交集。支持的用途值为 `store`、`local_retrieval`、`external_features`、`external_excerpt`、`training`，其中 `store` 是写入正文的前置。数据类型 `synthetic` 单独计数。当前适配器读取本地 JSONL。示例覆盖重复作品、版本冲突、现场版、授权隔离、范围过滤和数据错误。每次运行选择独立报告路径，数据库可复用。实际来源进展见 [来源调查](../reports/lyrics/SOURCES.md)。
 
+## 从 LRCLIB 导入
+
+准备一份已核验的 UTF-8 JSONL 清单，每行包含整数 `id`、`artist`、`title` 和整数 `release_year`。条目标题与歌手使用该 LRCLIB 记录中的写法。授权文件对实际获准的歌手配置来源域 `https://lrclib.net`、权利证据、类型 `real` 及用途 `["store","local_retrieval"]`。
+
+~~~powershell
+python -B lyrics-engine/lyrics.py collect-lrclib --manifest private/lrclib-manifest.jsonl --policy private/lrclib-policy.json --db private/corpus.sqlite --report private/lrclib-collect-1.jsonl
+python -B lyrics-engine/lyrics.py index --db private/corpus.sqlite
+~~~
+
+程序在发请求前查授权、发行年份和本地去重结果。每次运行使用新的报告路径，可复用同一数据库已有作品。请求默认间隔 1 秒，最多尝试 3 次。收到 `Retry-After` 时按其退避。超出等待上限的条目标为延期，下次运行可继续。API 正文只保存在已授权的本地数据库内。 [LRCLIB API 文档](https://lrclib.net/docs.txt)
+
 ## 本地检索和语料增强
 
 ~~~powershell
