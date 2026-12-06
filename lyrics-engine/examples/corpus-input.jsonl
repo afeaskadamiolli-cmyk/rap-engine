@@ -1,0 +1,11 @@
+{"artist":"午夜试笔","title":"最后一班","release_year":2022,"source_url":"https://lyrics-fixture.invalid/last-ride","rights_status":"authorized","allowed_uses":["store","local_retrieval","external_excerpt"],"lyrics":"[ar:午夜试笔]\r\n[00:01.20]最后一班，hold on\r\n[00:03.25]手套搁在车头\r\n\r\n\r\n手套搁在车头\r\n"}
+{"artist":"午夜试笔","title":"楼上漏雨","release_year":2023,"source_url":"https://lyrics-fixture.invalid/upstairs","rights_status":"authorized","allowed_uses":["store"],"lyrics":"本歌词由演练平台提供\r\n盆和钥匙一起响\r\n鞋带慢半拍"}
+{"artist":"午夜试笔","title":"最后一班","release_year":2022,"source_url":"https://lyrics-fixture.invalid/last-ride-mirror","rights_status":"authorized","allowed_uses":["store","local_retrieval"],"lyrics":"最后一班，hold on\n手套搁在车头\n\n手套搁在车头"}
+{"artist":"午夜试笔","title":"最后一班","release_year":2024,"source_url":"https://lyrics-fixture.invalid/last-ride-recut","rights_status":"authorized","allowed_uses":["store","local_retrieval"],"lyrics":"最后一班试演，改了一句。"}
+{"artist":"午夜试笔","title":"最后一班（现场）","release_year":2024,"source_url":"https://lyrics-fixture.invalid/last-ride-live","rights_status":"authorized","allowed_uses":["store","local_retrieval"],"lyrics":"临时调整了一句，用于测试。"}
+{"artist":"午夜试笔","title":"临时名","release_year":2026,"source_url":"https://lyrics-fixture.invalid/pending","rights_status":"unknown","allowed_uses":["store"],"lyrics":"隔离演练正文标记"}
+{"artist":"未列名","title":"其他作品","release_year":2021,"source_url":"https://lyrics-fixture.invalid/outside","rights_status":"authorized","allowed_uses":["store"],"lyrics":"范围外演练正文标记"}
+{"artist":"午夜试笔","title":"不匹配授权范围","release_year":2020,"source_url":"https://different-fixture.invalid/scope","rights_status":"authorized","allowed_uses":["store"],"lyrics":"来源域未授权演练正文标记"}
+{"artist":"午夜试笔","title":"太早的记录","release_year":2009,"source_url":"https://lyrics-fixture.invalid/2009","rights_status":"authorized","allowed_uses":["store"],"lyrics":"年份范围外演练正文标记"}
+{"artist":"午夜试笔","title":"仅有平台噪声","release_year":2021,"source_url":"https://lyrics-fixture.invalid/empty","rights_status":"authorized","allowed_uses":["store"],"lyrics":"\n[ar:午夜试笔]\n本歌词由演练平台提供\n"}
+{"artist":"午夜试笔","title":"坏元数据","release_year":"昨天","source_url":"https://lyrics-fixture.invalid/invalid","rights_status":"unknown"}

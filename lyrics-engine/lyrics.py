@@ -1,0 +1,90 @@
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+from raplyrics.corpus import JsonLinesSource, Policy, collect
+from raplyrics.evaluation import evaluate, run_task
+from raplyrics.providers import provider_from_args
+from raplyrics.tasks import TASKS, Task
+
+
+BENCHMARKS = Path(__file__).resolve().parent.parent / "benchmarks"
+
+
+def add_provider_options(command):
+    command.add_argument("--provider", choices=("mock", "chat-completions"), default="mock")
+    command.add_argument("--model")
+    command.add_argument("--endpoint", help="完整的 Chat Completions URL")
+    command.add_argument("--key-env", help="凭据环境变量名")
+    command.add_argument("--temperature", type=float, default=0.7)
+    command.add_argument("--max-tokens", type=int, default=2400)
+    command.add_argument("--timeout", type=float, default=60)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="RapEngine 中文说唱写作候选与评估")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    generate = commands.add_parser("generate", help="生成一题的候选")
+    generate.add_argument("kind", choices=TASKS)
+    source = generate.add_mutually_exclusive_group(required=True)
+    source.add_argument("--context")
+    source.add_argument("--context-file", type=Path)
+    for field in ("theme", "attitude", "rhyme", "constraints"):
+        generate.add_argument(f"--{field}", default="")
+    generate.add_argument("--syllables", type=int)
+    generate.add_argument("--lines", type=int)
+    generate.add_argument("--candidates", type=int, default=5)
+    add_provider_options(generate)
+
+    benchmark = commands.add_parser("evaluate", help="运行固定基准并导出原始记录和评审表")
+    benchmark.add_argument("--split", choices=("development", "blind", "all"), default="development")
+    benchmark.add_argument("--benchmarks", type=Path, default=BENCHMARKS)
+    benchmark.add_argument("--output", type=Path, required=True, help="新建的结果目录")
+    benchmark.add_argument("--seed", type=int, default=41)
+    add_provider_options(benchmark)
+
+    intake = commands.add_parser("collect", help="向本地 SQLite 增量导入经过授权检查的 JSONL")
+    intake.add_argument("--input", type=Path, required=True)
+    intake.add_argument("--policy", type=Path, required=True)
+    intake.add_argument("--db", type=Path, required=True)
+    intake.add_argument("--report", type=Path, required=True, help="新建的 JSONL 审核报告")
+    intake.add_argument("--attempts", type=int, default=3)
+    intake.add_argument("--min-request-interval", type=float, default=0.25)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "generate":
+            params = vars(args).copy()
+            if args.context_file is not None:
+                params["context"] = args.context_file.read_text(encoding="utf-8-sig")
+            result = run_task(Task.from_mapping(params), provider_from_args(args))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["status"] == "ok" else 1
+        if args.command == "evaluate":
+            result = evaluate(provider_from_args(args), args.benchmarks, args.output, args.split, args.seed)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return int(any(set(split["status"]) != {"ok"} for split in result["splits"].values()))
+        if args.db.resolve() in {args.input.resolve(), args.policy.resolve(), args.report.resolve()}:
+            raise ValueError("数据库、输入、授权规则与报告需要使用独立路径")
+        result = collect(JsonLinesSource(args.input), Policy.load(args.policy), args.db, args.report,
+                         args.attempts, args.min_request_interval)
+        if result is None:
+            print("来源读取重试用尽，具体错误见报告。", file=sys.stderr)
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

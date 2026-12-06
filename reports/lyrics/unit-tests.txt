@@ -1,0 +1,13 @@
+test_cleaning_preserves_mixed_text_and_refrain (test_lyrics.CorpusTests.test_cleaning_preserves_mixed_text_and_refrain) ... ok
+test_collection_gap_rights_duplicates_and_idempotence (test_lyrics.CorpusTests.test_collection_gap_rights_duplicates_and_idempotence) ... ok
+test_read_attempts_and_failure_metadata (test_lyrics.CorpusTests.test_read_attempts_and_failure_metadata) ... ok
+test_all_five_task_types (test_lyrics.GenerationTests.test_all_five_task_types) ... ok
+test_benchmark_split_isolated_and_deterministic_review (test_lyrics.GenerationTests.test_benchmark_split_isolated_and_deterministic_review) ... ok
+test_invalid_completion_is_retained_with_trace (test_lyrics.GenerationTests.test_invalid_completion_is_retained_with_trace) ... ok
+test_provider_failure_keeps_response (test_lyrics.GenerationTests.test_provider_failure_keeps_response) ... ok
+test_task_constraints_reject_incomplete_input (test_lyrics.GenerationTests.test_task_constraints_reject_incomplete_input) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.032s
+
+OK

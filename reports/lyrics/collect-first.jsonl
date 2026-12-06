@@ -1,0 +1,12 @@
+{"line": 1, "status": "inserted", "source_url": "https://lyrics-fixture.invalid/last-ride", "song_id": "9a7342938a6c0d161ccf318b", "cleaning": {"platform_metadata": 1, "lyric_timestamps": 2, "extra_blank_lines": 1}}
+{"line": 2, "status": "inserted", "source_url": "https://lyrics-fixture.invalid/upstairs", "song_id": "805fa068ff5b6daca03b0c87", "cleaning": {"platform_metadata": 1}}
+{"line": 3, "status": "duplicate_work", "source_url": "https://lyrics-fixture.invalid/last-ride-mirror", "existing_song_id": "9a7342938a6c0d161ccf318b"}
+{"line": 4, "status": "version_conflict", "source_url": "https://lyrics-fixture.invalid/last-ride-recut", "existing_song_id": "9a7342938a6c0d161ccf318b"}
+{"line": 5, "status": "alternate_version", "source_url": "https://lyrics-fixture.invalid/last-ride-live", "variant": "现场"}
+{"line": 6, "status": "quarantined", "source_url": "https://lyrics-fixture.invalid/pending", "reason": "storage_rights_missing"}
+{"line": 7, "status": "artist_out_of_scope", "source_url": "https://lyrics-fixture.invalid/outside"}
+{"line": 8, "status": "quarantined", "source_url": "https://different-fixture.invalid/scope", "reason": "storage_rights_missing"}
+{"line": 9, "status": "release_year_out_of_scope", "source_url": "https://lyrics-fixture.invalid/2009"}
+{"line": 10, "status": "empty_after_cleaning", "source_url": "https://lyrics-fixture.invalid/empty", "cleaning": {"extra_blank_lines": 1, "platform_metadata": 2}}
+{"line": 11, "status": "invalid_row", "reason": "需要带 HTTPS 来源 URL 及整数发行年"}
+{"summary": {"observed_at": "2026-12-06T13:34:46+00:00", "outcomes": {"inserted": 2, "duplicate_work": 1, "version_conflict": 1, "alternate_version": 1, "quarantined": 2, "artist_out_of_scope": 1, "release_year_out_of_scope": 1, "empty_after_cleaning": 1, "invalid_row": 1}, "real_works": 0, "synthetic_records": 2, "quarantine_count": 6}}
