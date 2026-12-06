@@ -1,3 +1,5 @@
+import { trackAudio, voices } from "./sounds.mjs";
+
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 40;
 export const MAX_BPM = 240;
@@ -64,6 +66,13 @@ export function validateProject(project) {
     if (!instruments.has(track.instrument) || !Array.isArray(track.events)) {
       throw new TypeError("轨道必须使用已知音色并包含事件数组");
     }
+    if (Object.hasOwn(track, "audio")) {
+      if (!objectValue(track.audio)) throw new TypeError("轨道试听配置必须为对象");
+      const { volume, muted, voice } = trackAudio(track);
+      if (!validNumber(volume, 0, 1) || typeof muted !== "boolean" || !Object.hasOwn(voices[track.instrument], voice)) {
+        throw new RangeError("轨道音量、静音或音色无效");
+      }
+    }
     for (const event of track.events) {
       if (!objectValue(event) || !nonEmptyString(event.id) || eventIds.has(event.id)) {
         throw new TypeError("事件 ID 必须存在且唯一");
@@ -106,6 +115,12 @@ export function createBlankProject() {
 
 export function setBars(project, bars) {
   return validateProject({ ...project, bars });
+}
+
+export function setTrackAudio(project, trackId, changes) {
+  const tracks = project.tracks.map((track) => track.id === trackId ?
+    { ...track, audio: { ...trackAudio(track), ...changes } } : track);
+  return validateProject({ ...project, tracks });
 }
 
 export function addEvent(project, trackId, event) {

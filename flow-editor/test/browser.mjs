@@ -86,21 +86,21 @@ export async function withBrowser(run, browserFlags = []) {
       if (message.error) request.reject(new Error(message.error.message));
       else request.resolve(message.result);
     });
-    function send(method, params = {}) {
+    function send(method, params = {}, timeoutMs = 10000) {
       return new Promise((resolve, reject) => {
         const id = ++currentId;
         const timeout = setTimeout(() => {
           requests.delete(id);
           reject(new Error("Chromium command timed out: " + method));
-        }, 10000);
+        }, timeoutMs);
         requests.set(id, { resolve, reject, timeout });
         socket.send(JSON.stringify({ id, method, params }));
       });
     }
-    async function evaluate(expression, { userGesture = false } = {}) {
+    async function evaluate(expression, { userGesture = false, timeout = 10000 } = {}) {
       const execution = await send("Runtime.evaluate", {
         expression, returnByValue: true, awaitPromise: true, userGesture,
-      });
+      }, timeout);
       if (execution.exceptionDetails) {
         throw new Error(execution.exceptionDetails.exception?.description || execution.exceptionDetails.text);
       }
