@@ -17,12 +17,16 @@ BENCHMARKS = Path(__file__).resolve().parent.parent / "benchmarks"
 
 
 def add_provider_options(command):
-    command.add_argument("--provider", choices=("mock", "chat-completions"), default="mock")
+    command.add_argument("--provider", choices=("mock", "chat-completions", "responses"), default="mock")
     command.add_argument("--model")
-    command.add_argument("--endpoint", help="完整的 Chat Completions URL")
+    address = command.add_mutually_exclusive_group()
+    address.add_argument("--endpoint", help="模型请求的完整 URL")
+    address.add_argument("--base-url", help="API 基础 URL，程序追加 Provider 路径")
     command.add_argument("--key-env", help="凭据环境变量名")
-    command.add_argument("--temperature", type=float, default=0.7)
-    command.add_argument("--max-tokens", type=int, default=2400)
+    command.add_argument("--temperature", type=float)
+    command.add_argument("--max-tokens", type=int)
+    command.add_argument("--reasoning-effort", choices=("none", "minimal", "low", "medium", "high", "xhigh"))
+    command.add_argument("--responses-stream", action="store_true", help="请求 Responses 的 SSE 流")
     command.add_argument("--timeout", type=float, default=60)
 
 

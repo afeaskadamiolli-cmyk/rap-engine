@@ -13,6 +13,18 @@ python -B lyrics-engine/lyrics.py evaluate --split all --output private/lyrics-e
 
 真实模型接入选用 `--provider chat-completions`，传入 `--endpoint` 的完整请求地址、`--model` 和可选的 `--key-env` 凭据环境变量名。生成参数通过 `--temperature`、`--max-tokens` 和 `--timeout` 配置。约定为 Chat Completions 非流式 JSON 协议，返回的 `choices[0].message.content` 承载候选 JSON。接入远程端点会传送 Prompt，在确认推理服务可用范围后选择该 Provider。
 
+## FoxCoding Responses
+
+在当前终端可读取 `FOXCODING_API_KEY` 后，从仓库根目录发起生成。模型、基础 URL、推理强度及 Responses 流通过独立参数指定。
+
+~~~powershell
+python -B lyrics-engine/lyrics.py generate ideas --context '夜班结束前门口还亮着一盏灯' --theme '交班' --candidates 1 --provider responses --base-url https://api.foxcoding.ai/v1 --model gpt-6.2-sol --reasoning-effort high --key-env FOXCODING_API_KEY --responses-stream --timeout 120
+~~~
+
+`--base-url` 追加 `/responses`。完整 URL 可使用 `--endpoint`。`--responses-stream` 请求 SSE，省略它请求非流式 JSON。Responses 的 `--max-tokens` 映射到 `max_output_tokens`，省略时由服务决定。`evaluate` 和 `compare` 接受同样的 Provider 参数。
+
+本地素材获准用于本地检索时，可通过 `search` 查看特征。调用 FoxCoding 传输特征需在语料记录及授权规则均具备 `external_features` 使用许可。
+
 ## 评估
 
 `evaluate` 默认运行开发集，`--split blind` 用于最终盲测。两份用例分别存放于 `benchmarks/development.jsonl` 和 `benchmarks/blind.jsonl`。将输出写到新的目录。每题原始 Prompt、响应、实际模型名、参数、耗时、用量、费用（服务返回时）和结构验证结果保存在 `*.results.jsonl`。异常响应也会记录。人工表 `*.review.md` 隐藏 Provider 和模型字段，并用 `--seed` 确定顺序。真实数据和真实模型输出使用 Git 忽略的 `private/`。
