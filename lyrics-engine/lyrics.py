@@ -8,6 +8,7 @@ from raplyrics.comparison import compare
 from raplyrics.corpus import JsonLinesSource, Policy, collect
 from raplyrics.evaluation import evaluate, run_task
 from raplyrics.lrclib import LrclibClient, collect_lrclib
+from raplyrics.netease import collect_netease
 from raplyrics.providers import provider_from_args
 from raplyrics.retrieval import Augmentation, refresh_index, search
 from raplyrics.scoring import score
@@ -88,6 +89,13 @@ def build_parser():
     lrclib.add_argument("--timeout", type=float, default=20.0)
     lrclib.add_argument("--max-retry-wait", type=float, default=60.0)
 
+    netease = commands.add_parser("import-netease", help="导入已有授权的网易云本地歌词文件")
+    netease.add_argument("--manifest", type=Path, required=True)
+    netease.add_argument("--artists", type=Path, required=True)
+    netease.add_argument("--policy", type=Path, required=True)
+    netease.add_argument("--db", type=Path, required=True)
+    netease.add_argument("--report", type=Path, required=True)
+
     index = commands.add_parser("index", help="构建或增量更新本地特征索引")
     index.add_argument("--db", type=Path, required=True)
     index.add_argument("--rebuild", action="store_true", help="先移除旧索引后重建")
@@ -147,6 +155,13 @@ def main(argv=None):
                 raise ValueError("数据库、清单、授权规则与报告需要使用独立路径")
             service = LrclibClient(args.min_request_interval, args.attempts, args.timeout, args.max_retry_wait)
             result = collect_lrclib(args.manifest, Policy.load(args.policy), args.db, args.report, service)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "import-netease":
+            paths = {path.resolve() for path in (args.manifest, args.artists, args.policy, args.db, args.report)}
+            if len(paths) != 5:
+                raise ValueError("数据库、作品清单、艺人清单、授权规则与报告需要使用独立路径")
+            result = collect_netease(args.manifest, args.artists, Policy.load(args.policy), args.db, args.report)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.db.resolve() in {args.input.resolve(), args.policy.resolve(), args.report.resolve()}:

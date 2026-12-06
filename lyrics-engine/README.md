@@ -49,6 +49,21 @@ python -B lyrics-engine/lyrics.py index --db private/corpus.sqlite
 
 程序在发请求前查授权、发行年份和本地去重结果。每次运行使用新的报告路径，可复用同一数据库已有作品。请求默认间隔 1 秒，最多尝试 3 次。收到 `Retry-After` 时按其退避。超出等待上限的条目标为延期，下次运行可继续。API 正文只保存在已授权的本地数据库内。 [LRCLIB API 文档](https://lrclib.net/docs.txt)
 
+## 导入已获授权的网易云歌词文件
+
+把授权导出的原文 `.lrc` 或 UTF-8 `.txt`、作品清单、艺人清单和已有格式的授权文件放在本地 `private/` 下。
+
+- 艺人清单是 JSON 数组。每项包含整数 `artist_id`、`artist`、整数 `followers`、实际核验日期 `observed_on`（YYYY-MM-DD）和 HTTPS `evidence`。粉丝数须严格大于 300,000，由清单制作者核验。
+- 作品清单是 JSONL。每行包含 `song_id`、`artist_id`、`title`、整数 `release_year`、`is_chinese_rap`、`rights_status`、相对清单目录的 `lyric_file`。使用 `version: "original"` 标记正式版，使用 `version: "alternate"` 标记已知另版。合作曲被多个艺人收录、异名或无明显版本标记时，给同一作品的每一行填写相同的 `canonical_song_id`，后续批次继续用同一个值。
+- 授权文件使用 `https://music.163.com` 来源域、已有权利证据、`real` 类型与 `store`、`local_retrieval` 权限。作品行的 `rights_status` 须为 `authorized`。
+
+~~~powershell
+python -B lyrics-engine/lyrics.py import-netease --manifest private/netease/tracks.jsonl --artists private/netease/artists.json --policy private/netease/policy.json --db private/corpus.sqlite --report private/netease/import-1.jsonl
+python -B lyrics-engine/lyrics.py index --db private/corpus.sqlite
+~~~
+
+同批优先清单标明的正式版，再按标准化曲名、发行年与单曲 ID 选择。只有另版有可用正文时可收录该版。后续批次保留已收录的版本。导入日志记录跳过的版本、缺文件、粉丝证据和授权检查结果。每次运行使用新的报告文件名。
+
 ## 本地检索和语料增强
 
 ~~~powershell

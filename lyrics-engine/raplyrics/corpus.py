@@ -22,6 +22,7 @@ PLATFORM_LINES = (
     re.compile(r"^歌词版权归.+所有[。.]?$"),
 )
 TIMESTAMP = re.compile(r"^(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])+[ \t]*")
+NETEASE_SONG_PREFIX = "https://music.163.com/song?id="
 VERSION_SUFFIX = re.compile(
     r"\s*[（(\[]([^）)\]]*(?:remix|live|现场|混音|重制|remaster|acoustic|不插电|demo)[^）)\]]*)[）)\]]$",
     re.I,
@@ -94,7 +95,7 @@ def valid_https(url):
             parsed.scheme == "https"
             and parsed.hostname
             and parsed.netloc.casefold() == parsed.hostname
-            and not parsed.query
+            and (not parsed.query or re.fullmatch(re.escape(NETEASE_SONG_PREFIX) + r"[1-9][0-9]*", url))
             and not parsed.fragment
         ):
             return parsed
@@ -187,10 +188,12 @@ def quarantine(db, row, observed_at, reason):
     )
 
 
-def recheck_stored_rights(db, policy, observed_at, record, source_prefix=None):
+def recheck_stored_rights(db, policy, observed_at, record, source_prefix=None, *, listed_artists_only=False):
     rows = db.execute("SELECT * FROM songs WHERE ? IS NULL OR substr(source_url, 1, length(?)) = ?",
                       (source_prefix, source_prefix, source_prefix)).fetchall()
     for row in rows:
+        if listed_artists_only and key(row["artist"]) not in policy.artists:
+            continue
         grant = policy.authorization(row["artist"], row["source_url"])
         if grant is None or grant.material_kind != row["material_kind"]:
             db.execute("DELETE FROM songs WHERE song_id = ?", (row["song_id"],))
@@ -206,7 +209,7 @@ def recheck_stored_rights(db, policy, observed_at, record, source_prefix=None):
             record({"status": "rights_reconciled", "source_url": row["source_url"], "allowed_uses": json.loads(uses)})
 
 
-def process_row(db, policy, row, observed_at):
+def process_row(db, policy, row, observed_at, *, work=None):
     if not isinstance(row, dict):
         raise ValueError("记录须为对象")
     artist, title, url, year = (row.get(field) for field in ("artist", "title", "source_url", "release_year"))
@@ -231,7 +234,7 @@ def process_row(db, policy, row, observed_at):
         quarantine(db, safe_row, observed_at, "storage_rights_missing")
         return {"status": "quarantined", "source_url": url, "reason": "storage_rights_missing"}
     variant = VERSION_SUFFIX.search(title.strip())
-    if variant is not None:
+    if variant is not None and work is None:
         quarantine(db, safe_row, observed_at, "alternate_version")
         return {"status": "alternate_version", "source_url": url, "variant": variant[1]}
     raw = row.get("lyrics")
@@ -242,7 +245,7 @@ def process_row(db, policy, row, observed_at):
         quarantine(db, safe_row, observed_at, "empty_after_cleaning")
         return {"status": "empty_after_cleaning", "source_url": url, "cleaning": changes}
     digest = hashlib.sha256(lyrics.encode("utf-8")).hexdigest()
-    song_id = work_id(artist, title)
+    song_id = work_id(artist, title) if work is None else work
     existing = db.execute("SELECT song_id, source_url, content_hash FROM songs WHERE song_id = ? OR source_url = ?",
                           (song_id, url)).fetchone()
     if existing and (existing["source_url"] != url or existing["song_id"] != song_id):
