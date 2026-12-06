@@ -7,6 +7,7 @@ from pathlib import Path
 from raplyrics.corpus import JsonLinesSource, Policy, collect
 from raplyrics.evaluation import evaluate, run_task
 from raplyrics.providers import provider_from_args
+from raplyrics.retrieval import Augmentation, refresh_index, search
 from raplyrics.tasks import TASKS, Task
 
 
@@ -37,6 +38,9 @@ def build_parser():
     generate.add_argument("--syllables", type=int)
     generate.add_argument("--lines", type=int)
     generate.add_argument("--candidates", type=int, default=5)
+    generate.add_argument("--corpus-db", type=Path, help="用于检索和重合检查的本地语料库")
+    generate.add_argument("--no-augment", action="store_true", help="关闭 Prompt 语料增强")
+    generate.add_argument("--include-synthetic", action="store_true", help="允许自编演练材料参与本地测试")
     add_provider_options(generate)
 
     benchmark = commands.add_parser("evaluate", help="运行固定基准并导出原始记录和评审表")
@@ -53,6 +57,19 @@ def build_parser():
     intake.add_argument("--report", type=Path, required=True, help="新建的 JSONL 审核报告")
     intake.add_argument("--attempts", type=int, default=3)
     intake.add_argument("--min-request-interval", type=float, default=0.25)
+
+    index = commands.add_parser("index", help="构建或增量更新本地特征索引")
+    index.add_argument("--db", type=Path, required=True)
+    index.add_argument("--rebuild", action="store_true", help="先移除旧索引后重建")
+    index.add_argument("--include-synthetic", action="store_true", help="允许索引自编演练材料")
+
+    lookup = commands.add_parser("search", help="在本地按关键词、场景语义或韵脚检索")
+    lookup.add_argument("--db", type=Path, required=True)
+    lookup.add_argument("--query", default="")
+    lookup.add_argument("--rhyme", default="")
+    lookup.add_argument("--mode", choices=("all", "keyword", "semantic", "rhyme"), default="all")
+    lookup.add_argument("--limit", type=int, default=5)
+    lookup.add_argument("--include-synthetic", action="store_true", help="允许查询自编演练材料")
     return parser
 
 
@@ -63,13 +80,25 @@ def main(argv=None):
             params = vars(args).copy()
             if args.context_file is not None:
                 params["context"] = args.context_file.read_text(encoding="utf-8-sig")
-            result = run_task(Task.from_mapping(params), provider_from_args(args))
+            augmentation = None
+            if args.corpus_db is not None:
+                augmentation = Augmentation(args.corpus_db, args.include_synthetic, not args.no_augment)
+            result = run_task(Task.from_mapping(params), provider_from_args(args), augmentation)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result["status"] == "ok" else 1
         if args.command == "evaluate":
             result = evaluate(provider_from_args(args), args.benchmarks, args.output, args.split, args.seed)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return int(any(set(split["status"]) != {"ok"} for split in result["splits"].values()))
+        if args.command == "index":
+            result = refresh_index(args.db, args.include_synthetic, args.rebuild)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "search":
+            result = search(args.db, query=args.query, rhyme=args.rhyme, mode=args.mode,
+                            limit=args.limit, include_synthetic=args.include_synthetic)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.db.resolve() in {args.input.resolve(), args.policy.resolve(), args.report.resolve()}:
             raise ValueError("数据库、输入、授权规则与报告需要使用独立路径")
         result = collect(JsonLinesSource(args.input), Policy.load(args.policy), args.db, args.report,

@@ -21,8 +21,18 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run_task(task, provider):
+def run_task(task, provider, augmentation=None):
     messages = task.prompt()
+    rag = None
+    if augmentation is not None:
+        rag = augmentation.build_context(task, provider)
+        if rag["features"]:
+            material = [item["material"] for item in rag["features"]]
+            messages[-1]["content"] += (
+                "\n以下相关索引特征可用来构思新候选。请根据创作语境自行重组，不复现参考表达。\n"
+                + json.dumps(material, ensure_ascii=False)
+            )
+        rag["used_in_prompt"] = bool(rag["features"])
     started_at = utc_now()
     started = perf_counter()
     try:
@@ -31,6 +41,9 @@ def run_task(task, provider):
         result = {"status": "provider_error", "error": str(exc), "raw_response": exc.raw}
     else:
         candidates, errors = parse_candidates(reply.text, task)
+        if augmentation is not None and candidates:
+            for candidate, assessment in zip(candidates, augmentation.assess(candidates, task), strict=True):
+                candidate["assessment"] = assessment
         reported_cost = reply.usage.get("cost_usd") if isinstance(reply.usage, dict) else None
         cost = reported_cost if type(reported_cost) in (int, float) and isfinite(reported_cost) else None
         result = {
@@ -53,6 +66,7 @@ def run_task(task, provider):
         "started_at": started_at,
         "latency_ms": round((perf_counter() - started) * 1000, 3),
         "cost_usd": None,
+        **({"augmentation": rag} if rag is not None else {}),
         **result,
     }
 

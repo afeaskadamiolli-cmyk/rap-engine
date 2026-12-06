@@ -24,7 +24,24 @@ python -B lyrics-engine/lyrics.py collect --input lyrics-engine/examples/corpus-
 python -B lyrics-engine/lyrics.py collect --input lyrics-engine/examples/corpus-input.jsonl --policy lyrics-engine/examples/corpus-policy.json --db private/lyrics-fixture.sqlite --report private/lyrics-collect-2.jsonl
 ~~~
 
-授权文件列出批准歌手、HTTPS 来源域、证据、数据类型及具体用途。每行授权与授权文件取交集。支持的用途值为 `store`、`local_retrieval`、`external_excerpt`、`training`，其中 `store` 是写入正文的前置。数据类型 `synthetic` 单独计数。当前适配器读取本地 JSONL。示例覆盖重复作品、版本冲突、现场版、授权隔离、范围过滤和数据错误。每次运行选择独立报告路径，数据库可复用。实际来源进展见 [来源调查](../reports/lyrics/SOURCES.md)。
+授权文件列出批准歌手、HTTPS 来源域、证据、数据类型及具体用途。每行授权与授权文件取交集。支持的用途值为 `store`、`local_retrieval`、`external_features`、`external_excerpt`、`training`，其中 `store` 是写入正文的前置。数据类型 `synthetic` 单独计数。当前适配器读取本地 JSONL。示例覆盖重复作品、版本冲突、现场版、授权隔离、范围过滤和数据错误。每次运行选择独立报告路径，数据库可复用。实际来源进展见 [来源调查](../reports/lyrics/SOURCES.md)。
+
+## 本地检索和语料增强
+
+~~~powershell
+python -B lyrics-engine/lyrics.py collect --input lyrics-engine/examples/l2-index-input.jsonl --policy lyrics-engine/examples/corpus-policy.json --db private/lyrics-index.sqlite --report private/lyrics-index-collect.jsonl
+python -B lyrics-engine/lyrics.py index --db private/lyrics-index.sqlite --include-synthetic --rebuild
+python -B lyrics-engine/lyrics.py index --db private/lyrics-index.sqlite --include-synthetic
+python -B lyrics-engine/lyrics.py search --db private/lyrics-index.sqlite --include-synthetic --mode semantic --query '水滴'
+python -B lyrics-engine/lyrics.py search --db private/lyrics-index.sqlite --include-synthetic --mode rhyme --rhyme 'che-tou'
+python -B lyrics-engine/lyrics.py generate ideas --context '凌晨下夜和老板说什么' --attitude '嘴硬' --rhyme 'ou' --corpus-db private/lyrics-index.sqlite --include-synthetic
+~~~
+
+`index` 默认增量更新，`--rebuild` 重新计算所有已授权记录。`search` 输出来源、授权范围、匹配依据及提取的特征。关键词使用中文双字片段和拉丁词。语义检索通过词表关联场景，如“水滴”和“屋漏”归入“雨水”。韵脚接受汉字、单个拼音或 `che-tou` 这样的多音节查询。忽略声调并归一化普通话韵母，支持单押、依序匹配的多押和按预设韵母组判断的近似韵。
+
+`generate --corpus-db` 将已授权特征加入 Prompt。添加 `--no-augment` 可关闭 Prompt 增强，保留韵脚诊断和重合检查。默认使用真实类语料，命令中的 `--include-synthetic` 用于本地演练。非回环端点仅接收同时持有 `external_features` 权限的特征，内容为意象、俚语、场景、韵尾和表达技法。可通过输出中的 `augmentation.features` 与 `prompt` 对照实际发送内容。疑似重合候选会标记 `assessment.review_required`，依据为规范化后共享的连续 10 字符或共享一条至少 6 字符的原文行。
+
+无第三方依赖的模式内置常见韵脚字，搜索结果中的 `rhyme_coverage` 显示已解析行数。安装可选依赖 `pypinyin` 可扩大汉字读音覆盖，之后重新运行 `index`。词表、近韵规则与提取置信度属于启发式规则，真实语料抽样校准见阶段验收。
 
 ## 自动测试
 

@@ -1,0 +1,141 @@
+{
+  "task": {
+    "kind": "ideas",
+    "context": "凌晨下夜和老板说什么",
+    "theme": "干活",
+    "attitude": "嘴硬",
+    "rhyme": "ou",
+    "syllables": 8,
+    "lines": null,
+    "candidates": 2,
+    "constraints": ""
+  },
+  "provider": "mock",
+  "requested_model": "offline-fixture-v1",
+  "params": {},
+  "prompt": [
+    {
+      "role": "system",
+      "content": "你是中文说唱的创作助手，提供原创写作素材。输出 JSON 对象 {\"candidates\":[{\"text\":\"候选\",\"note\":\"简短备注\"}]}。text 和 note 都是字符串，多行用 JSON 换行表示。"
+    },
+    {
+      "role": "user",
+      "content": "提供可继续写的创意联想。使用具体动作、物件或场景建立意外联系，每个候选只展开一个点。\n创作语境：凌晨下夜和老板说什么\n主题：干活\n态度：嘴硬\n目标韵脚：ou\n每行目标音节数：8\n提供 2 组互不重复的候选。\n以下相关索引特征可用来构思新候选。请根据创作语境自行重组，不复现参考表达。\n[{\"rhyme\": [\"uei\", \"e\", \"ou\"], \"techniques\": [\"重复句\", \"问句\", \"首尾回环\"], \"imagery\": [\"手套\", \"车头\"], \"slang\": [\"接单\", \"下夜\"], \"concepts\": [\"劳动\", \"夜班\", \"通勤\"]}, {\"rhyme\": [\"iou\", \"uei\", \"ou\"], \"techniques\": [\"物件铺陈\"], \"imagery\": [\"钥匙\", \"铁门\", \"水盆\"], \"slang\": [], \"concepts\": [\"听觉\", \"夜班\", \"居住\", \"记忆\"]}]"
+    }
+  ],
+  "started_at": "2026-12-06T13:48:49+00:00",
+  "latency_ms": 1.48,
+  "cost_usd": 0,
+  "augmentation": {
+    "enabled": true,
+    "provider_host": null,
+    "feature_permission": "local_retrieval",
+    "features": [
+      {
+        "song_id": "92e63dd7dc905b0616a49e49",
+        "source_url": "https://lyrics-fixture.invalid/l2-wetshift",
+        "allowed_uses": [
+          "local_retrieval",
+          "store"
+        ],
+        "material": {
+          "rhyme": [
+            "uei",
+            "e",
+            "ou"
+          ],
+          "techniques": [
+            "重复句",
+            "问句",
+            "首尾回环"
+          ],
+          "imagery": [
+            "手套",
+            "车头"
+          ],
+          "slang": [
+            "接单",
+            "下夜"
+          ],
+          "concepts": [
+            "劳动",
+            "夜班",
+            "通勤"
+          ]
+        }
+      },
+      {
+        "song_id": "c9517336004c532aaa16ebf2",
+        "source_url": "https://lyrics-fixture.invalid/l2-upstairs",
+        "allowed_uses": [
+          "local_retrieval",
+          "store"
+        ],
+        "material": {
+          "rhyme": [
+            "iou",
+            "uei",
+            "ou"
+          ],
+          "techniques": [
+            "物件铺陈"
+          ],
+          "imagery": [
+            "钥匙",
+            "铁门",
+            "水盆"
+          ],
+          "slang": [],
+          "concepts": [
+            "听觉",
+            "夜班",
+            "居住",
+            "记忆"
+          ]
+        }
+      }
+    ],
+    "used_in_prompt": true
+  },
+  "status": "ok",
+  "served_model": "offline-fixture-v1",
+  "raw_response": "{\"candidates\": [{\"text\": \"〔演练 ideas 1.1〕\", \"note\": \"接口演练\"}, {\"text\": \"〔演练 ideas 2.1〕\", \"note\": \"接口演练\"}]}",
+  "raw_text": "{\"candidates\": [{\"text\": \"〔演练 ideas 1.1〕\", \"note\": \"接口演练\"}, {\"text\": \"〔演练 ideas 2.1〕\", \"note\": \"接口演练\"}]}",
+  "finish_reason": "fixture",
+  "usage": null,
+  "candidates": [
+    {
+      "text": "〔演练 ideas 1.1〕",
+      "note": "接口演练",
+      "assessment": {
+        "rhyme": {
+          "target": [
+            "ou"
+          ],
+          "matches": [
+            null
+          ]
+        },
+        "overlaps": [],
+        "review_required": false
+      }
+    },
+    {
+      "text": "〔演练 ideas 2.1〕",
+      "note": "接口演练",
+      "assessment": {
+        "rhyme": {
+          "target": [
+            "ou"
+          ],
+          "matches": [
+            null
+          ]
+        },
+        "overlaps": [],
+        "review_required": false
+      }
+    }
+  ],
+  "errors": []
+}

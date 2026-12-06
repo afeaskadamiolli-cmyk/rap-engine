@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from .evaluation import utc_now
 
 
-USES = {"store", "local_retrieval", "external_excerpt", "training"}
+USES = {"store", "local_retrieval", "external_excerpt", "external_features", "training"}
 PLATFORM_LINES = (
     re.compile(r"^\[(ar|ti|al|by|offset|re|ve):.*\]$", re.I),
     re.compile(r"^本歌词由.+提供$"),
@@ -279,7 +279,7 @@ def collect(source, policy, db_path, report, attempts, interval):
             evidence.flush()
 
         lines = pull(source, attempts, interval, record)
-        if lines is None:
+        if lines is None and not db_path.exists():
             return None
         with closing(sqlite3.connect(db_path)) as db:
             db.row_factory = sqlite3.Row
@@ -288,7 +288,7 @@ def collect(source, policy, db_path, report, attempts, interval):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 recheck_stored_rights(db, policy, observed_at, record)
-                for number, line in enumerate(lines, start=1):
+                for number, line in enumerate(lines or (), start=1):
                     if not line.strip():
                         continue
                     try:
@@ -311,4 +311,4 @@ def collect(source, policy, db_path, report, attempts, interval):
                 "quarantine_count": db.execute("SELECT count(*) FROM quarantine").fetchone()[0],
             }
             evidence.write(json.dumps({"summary": summary}, ensure_ascii=False) + "\n")
-            return summary
+            return summary if lines is not None else None
