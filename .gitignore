@@ -13,3 +13,4 @@ private/
 *.pt
 *.gguf
 test-results/
+.agent-stage/

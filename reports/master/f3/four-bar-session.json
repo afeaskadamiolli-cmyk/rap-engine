@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "bpm": 120,
+  "time_signature": [
+    4,
+    4
+  ],
+  "bars": 4,
+  "tracks": [
+    {
+      "id": "kick",
+      "instrument": "kick",
+      "events": [
+        {
+          "id": "227cd2f0-4482-41f6-ae55-e34f65f95d43",
+          "start_beat": 0,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "cf222e7c-9547-468f-b86f-5c8705ec419a",
+          "start_beat": 2,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "0317f16a-8f75-4535-a876-82934a1713ab",
+          "start_beat": 4,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "32a17c4e-5a99-4776-b9e3-192d136268ee",
+          "start_beat": 6,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "2f40d1af-b71e-485e-84d0-74d42ab51697",
+          "start_beat": 8,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "53f7e306-8432-45fe-84dc-27f36e7bc95f",
+          "start_beat": 10,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "4c3b85b8-494d-42fb-88f6-36f7d1e25fc1",
+          "start_beat": 12,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "d34a7870-2a61-49e9-a6ba-44d522d36739",
+          "start_beat": 14,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "instrument": "hi_hat",
+      "events": [
+        {
+          "id": "a627d161-d3e7-4213-b13f-1930303514f9",
+          "start_beat": 0.3333333333333333,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "48194243-90d7-43a3-a716-ed3fa21a1f33",
+          "start_beat": 1.6666666666666665,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "68e9c7e4-e6ef-4e7e-a266-36716ed659d1",
+          "start_beat": 3.333333333333333,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "280ea81e-ae4b-4be5-9134-92f39e8ceed8",
+          "start_beat": 4.333333333333333,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "37e91add-9fe8-4368-aed1-ef8ca2b55794",
+          "start_beat": 5.333333333333333,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "88ead51f-4052-40b8-bfeb-8907eff6da3c",
+          "start_beat": 7.666666666666666,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "181547fe-51df-43b4-9daa-0fea6a62b4ee",
+          "start_beat": 12.333333333333332,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "92500285-c6a5-4303-b6c4-135f369d5bdf",
+          "start_beat": 13.666666666666666,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 100
+        },
+        {
+          "id": "6896e945-8e92-462c-baf5-ca3fd8511c82",
+          "start_beat": 15,
+          "duration_beats": 0.3333333333333333,
+          "velocity": 102,
+          "text": "这里落重音"
+        }
+      ],
+      "audio": {
+        "volume": 0.78,
+        "muted": false,
+        "voice": "tight"
+      }
+    }
+  ]
+}

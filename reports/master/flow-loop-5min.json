@@ -1,0 +1,16 @@
+{
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "durationSeconds": 300,
+  "sampleRate": 48000,
+  "expected": 600,
+  "scheduled": 600,
+  "graphOnsets": 600,
+  "misses": 0,
+  "duplicateScheduleEntries": 0,
+  "timingP95Ms": 0.10416666667367735,
+  "graphDrift60sMs": -1.4710455076283324e-12,
+  "accentPeakRatios": {
+    "kick": 2,
+    "hiHat": 2
+  }
+}

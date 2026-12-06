@@ -1,0 +1,21 @@
+{
+  "browserPath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "firstBpm": 144,
+  "editedBpm": 120,
+  "triggers": {
+    "initial": 17,
+    "loop": 10,
+    "restored": 17
+  },
+  "scheduleErrorMs": {
+    "initial": 0,
+    "loop": 8.881784197001252e-13,
+    "restored": 2.7755575615628914e-14
+  },
+  "triplet": 0.3333333333333333,
+  "silence": [
+    8,
+    12
+  ],
+  "roundTrip": true
+}
