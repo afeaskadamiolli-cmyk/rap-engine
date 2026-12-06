@@ -28,6 +28,19 @@
           </div>
         </div>
         <div class="timeline">
+          <div class="transport">
+            <div class="controls transport-buttons">
+              <button type="button" id="play" class="primary">播放</button>
+              <button type="button" id="pause" disabled>暂停</button>
+              <button type="button" id="stop" disabled>停止</button>
+              <output id="playback-position" aria-label="播放位置">1.1</output>
+            </div>
+            <div class="controls">
+              <label class="snap"><input id="loop" type="checkbox">循环</label>
+              <label class="range-label">起点（拍）<input id="loop-start" type="number" min="0" step="any" value="0"></label>
+              <label class="range-label">终点（拍）<input id="loop-end" type="number" min="0.125" step="any" value="16"></label>
+            </div>
+          </div>
           <div class="timeline-toolbar">
             <div class="controls">
               <h2>时间轴</h2>
@@ -74,6 +87,10 @@
               <input id="project-file" type="file" accept=".json,application/json" hidden>
             </div>
             <p id="save-status" class="empty-selection" role="status"></p>
+          </section>
+          <section class="detail-panel mixer" aria-labelledby="mixer-title">
+            <h2 id="mixer-title">试听音轨</h2>
+            <div id="mixer" class="mixer-tracks"></div>
           </section>
         </div>
       </section>

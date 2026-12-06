@@ -144,7 +144,7 @@ await withBrowser(async ({ evaluate, send }) => {
   await mouseClick('[data-event-id="d-f2"]');
 
   if (process.argv[2]) {
-    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 768, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 880, deviceScaleFactor: 1, mobile: false });
     const target = resolve(process.argv[2]);
     const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
     await mkdir(dirname(target), { recursive: true });

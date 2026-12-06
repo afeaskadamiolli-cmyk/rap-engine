@@ -1,7 +1,9 @@
 import {
   BEATS_PER_BAR, addEvent, beatsToSeconds, createBlankProject, createProjectHistory,
-  editEvent, projectBeats, removeEvent, setBars, setBpm, validateProject,
+  editEvent, projectBeats, removeEvent, setBars, setBpm, setTrackAudio, validateProject,
 } from "./project.mjs";
+import { trackAudio, voices } from "./sounds.mjs";
+import { createTransport, playbackPlan } from "./transport.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -22,6 +24,12 @@ const fields = {
 let history;
 let selection;
 let drag;
+let context;
+let transport;
+let frame;
+let startingPlayback = false;
+let playbackRequest = 0;
+let range = { start: 0, end: 16, loop: false };
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -115,6 +123,8 @@ function renderGrid() {
     }
     rulerGrid.append(label);
   }
+  rulerGrid.append(element("div", "playback-range"));
+  rulerGrid.append(element("div", "playhead"));
   ruler.append(rulerGrid);
   sequencer.replaceChildren(ruler);
 
@@ -142,19 +152,25 @@ function renderGrid() {
     }
     grid.style.setProperty("--note-lanes", Math.max(1, laneEnds.length));
     grid.append(notes);
+    grid.append(element("div", "playhead"));
     row.append(grid);
     sequencer.append(row);
   }
+  updatePlayhead();
 }
 
 function refresh() {
   renderGrid();
   renderSummary();
+  renderMixer();
 }
 
 function commit(update) {
   try {
-    history.commit(update(history.value));
+    const previous = history.value;
+    const project = update(previous);
+    history.commit(project);
+    updateRangeAfterEdit(previous, project);
     error.textContent = "";
     save();
     refresh();
@@ -163,6 +179,139 @@ function commit(update) {
     error.textContent = invalid.message;
     refresh();
     return false;
+  }
+}
+
+function updateRangeAfterEdit(previous, current) {
+  const oldEnd = projectBeats(previous);
+  const newEnd = projectBeats(current);
+  if (range.end === oldEnd || range.end > newEnd) range.end = newEnd;
+  if (range.end - range.start < 0.125) range.start = 0;
+  stopPlayback();
+  renderTransport();
+}
+
+function updatePlayhead() {
+  const beat = transport?.position() ?? range.start;
+  const total = projectBeats(history.value);
+  sequencer.style.setProperty("--playhead", (100 * beat / total) + "%");
+  sequencer.style.setProperty("--range-start", (100 * range.start / total) + "%");
+  sequencer.style.setProperty("--range-length", (100 * (range.end - range.start) / total) + "%");
+  const bar = Math.min(total - 1e-6, Math.round(beat * 100) / 100);
+  $("playback-position").value = (Math.floor(bar / BEATS_PER_BAR) + 1) + "." + (Math.floor(bar % BEATS_PER_BAR) + 1);
+}
+
+function renderTransport() {
+  const state = transport?.state ?? "stopped";
+  $("play").disabled = startingPlayback || state === "playing";
+  $("pause").disabled = state !== "playing";
+  $("stop").disabled = !startingPlayback && state === "stopped";
+  $("loop-start").value = range.start;
+  $("loop-end").value = range.end;
+  updatePlayhead();
+}
+
+function reflectPlayback() {
+  cancelAnimationFrame(frame);
+  renderTransport();
+  if (transport.state === "playing") {
+    function advance() {
+      updatePlayhead();
+      if (transport.state === "playing") frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+  }
+}
+
+function stopPlayback() {
+  playbackRequest += 1;
+  startingPlayback = false;
+  transport?.stop(range.start);
+  renderTransport();
+}
+
+async function play() {
+  if (startingPlayback || transport?.state === "playing") return;
+  const request = ++playbackRequest;
+  startingPlayback = true;
+  renderTransport();
+  try {
+    context ??= new AudioContext();
+    await context.resume();
+    if (request !== playbackRequest) return;
+    transport ??= createTransport(context, { onChange: reflectPlayback });
+    transport.play(history.value, range);
+    error.textContent = "";
+  } catch (unavailable) {
+    error.textContent = "试听启动失败。 " + unavailable.message;
+  } finally {
+    if (request === playbackRequest) {
+      startingPlayback = false;
+      renderTransport();
+    }
+  }
+}
+
+function changeRange() {
+  const candidate = {
+    start: $("loop-start").valueAsNumber,
+    end: $("loop-end").valueAsNumber,
+    loop: $("loop").checked,
+  };
+  try {
+    playbackPlan(history.value, candidate);
+    range = candidate;
+    error.textContent = "";
+    stopPlayback();
+  } catch (invalid) {
+    error.textContent = invalid.message;
+    $("loop").checked = range.loop;
+    renderTransport();
+  }
+}
+
+function renderMixer() {
+  const mixer = $("mixer");
+  mixer.replaceChildren();
+  for (const track of history.value.tracks) {
+    const audio = trackAudio(track);
+    const line = element("div", "mixer-track");
+    line.dataset.mixerTrack = track.id;
+    const name = track.id === "flow" ? "Flow · " + names[track.instrument] : names[track.instrument];
+    line.append(element("strong", "mixer-track-name", name));
+    const volume = element("input", "mixer-volume");
+    volume.type = "range";
+    volume.min = 0;
+    volume.max = 100;
+    volume.value = audio.volume * 100;
+    const muted = element("input", "mixer-mute");
+    muted.type = "checkbox";
+    muted.checked = audio.muted;
+    const voice = element("select", "mixer-voice");
+    for (const [id, label] of Object.entries(voices[track.instrument])) {
+      const choice = element("option", "", label);
+      choice.value = id;
+      voice.append(choice);
+    }
+    voice.value = audio.voice;
+    function change(input, changes) {
+      const focused = document.activeElement === input;
+      commit((project) => setTrackAudio(project, track.id, changes));
+      if (focused) {
+        const successor = Array.from(mixer.children).find((row) => row.dataset.mixerTrack === track.id);
+        successor?.querySelector("." + input.className)?.focus({ preventScroll: true });
+      }
+    }
+    volume.addEventListener("change", () => change(volume, { volume: volume.valueAsNumber / 100 }));
+    muted.addEventListener("change", () => change(muted, { muted: muted.checked }));
+    voice.addEventListener("change", () => change(voice, { voice: voice.value }));
+    for (const [title, input] of [["音量", volume], ["静音", muted], ["音色", voice]]) {
+      const label = element("label", "mixer-field", title);
+      input.setAttribute("aria-label", name + " " + title);
+      label.append(input);
+      line.append(label);
+    }
+    mixer.append(line);
   }
 }
 
@@ -268,13 +417,19 @@ sequencer.addEventListener("pointerup", finishDrag);
 sequencer.addEventListener("pointercancel", finishDrag);
 
 function travel(action) {
+  const previous = history.value;
   history[action]();
+  updateRangeAfterEdit(previous, history.value);
   error.textContent = "";
   save();
   refresh();
 }
 
 function listen() {
+  $("play").addEventListener("click", play);
+  $("pause").addEventListener("click", () => transport?.pause());
+  $("stop").addEventListener("click", stopPlayback);
+  for (const id of ["loop", "loop-start", "loop-end"]) $(id).addEventListener("change", changeRange);
   bpm.addEventListener("change", () => commit((project) => setBpm(project, bpm.valueAsNumber)));
   bars.addEventListener("change", () => commit((project) => setBars(project, bars.valueAsNumber)));
   subdivisionInput.addEventListener("change", renderGrid);
@@ -342,8 +497,10 @@ try {
     project = validateProject(await response.json());
   }
   history = createProjectHistory(project);
+  range.end = projectBeats(project);
   listen();
   refresh();
+  renderTransport();
   save();
 } catch (initialError) {
   $("summary").textContent = "";

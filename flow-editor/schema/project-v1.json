@@ -18,6 +18,14 @@
         "properties": {
           "id": { "type": "string", "pattern": "\\S" },
           "instrument": { "enum": ["kick", "hi_hat", "snare"] },
+          "audio": {
+            "type": "object",
+            "properties": {
+              "volume": { "type": "number", "minimum": 0, "maximum": 1 },
+              "muted": { "type": "boolean" },
+              "voice": { "enum": ["round", "punch", "tight", "bright", "dry", "noise"] }
+            }
+          },
           "events": {
             "type": "array",
             "items": {
