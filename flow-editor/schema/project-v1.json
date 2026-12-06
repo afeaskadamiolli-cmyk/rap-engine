@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RapEngine Flow project (version 1)",
+  "description": "An event starts in zero-based quarter-note beats. Event IDs are project-wide unique and track IDs are unique. Event starts must precede the project end. Event ends must be within the project.",
+  "type": "object",
+  "required": ["schema_version", "bpm", "time_signature", "bars", "tracks"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "bpm": { "type": "number", "minimum": 40, "maximum": 240 },
+    "time_signature": { "const": [4, 4] },
+    "bars": { "type": "integer", "minimum": 1, "maximum": 16 },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "instrument", "events"],
+        "properties": {
+          "id": { "type": "string", "pattern": "\\S" },
+          "instrument": { "enum": ["kick", "hi_hat", "snare"] },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "start_beat", "duration_beats", "velocity"],
+              "properties": {
+                "id": { "type": "string", "pattern": "\\S" },
+                "start_beat": { "type": "number", "minimum": 0 },
+                "duration_beats": { "type": "number", "exclusiveMinimum": 0 },
+                "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Flow Editor · RapEngine</title>
+    <link rel="stylesheet" href="/src/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        RapEngine
+      </div>
+    </header>
+    <main>
+      <section aria-labelledby="editor-title">
+        <div class="workspace-header">
+          <div>
+            <h1 id="editor-title">Flow Editor</h1>
+            <p class="guidance">点按网格添加或删除事件。</p>
+          </div>
+          <div class="project-controls">
+            <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
+            <span class="meter" aria-label="四四拍">4/4</span>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-toolbar">
+            <h2>时间轴</h2>
+            <span class="grid-label">1/16 网格</span>
+          </div>
+          <div class="timeline-scroll" tabindex="0" aria-label="节奏网格">
+            <div id="sequencer" class="sequencer"></div>
+          </div>
+          <footer class="timeline-footer">
+            <span id="summary">正在加载工程</span>
+            <span id="error" role="status"></span>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/editor.mjs"></script>
+  </body>
+</html>
