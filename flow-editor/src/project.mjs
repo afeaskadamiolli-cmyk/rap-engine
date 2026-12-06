@@ -91,16 +91,80 @@ export function setBpm(project, bpm) {
   return validateProject({ ...project, bpm });
 }
 
+export function createBlankProject() {
+  return {
+    schema_version: 1,
+    bpm: 140,
+    time_signature: [4, 4],
+    bars: 4,
+    tracks: [
+      { id: "kick", instrument: "kick", events: [] },
+      { id: "flow", instrument: "hi_hat", events: [] },
+    ],
+  };
+}
+
+export function setBars(project, bars) {
+  return validateProject({ ...project, bars });
+}
+
+export function addEvent(project, trackId, event) {
+  return withEvents(project, trackId, (events) => [...events, event]);
+}
+
+export function editEvent(project, trackId, eventId, changes) {
+  return withEvents(project, trackId, (events) => events.map((event) =>
+    event.id === eventId ? { ...event, ...changes, id: eventId } : event));
+}
+
+export function removeEvent(project, trackId, eventId) {
+  return withEvents(project, trackId, (events) => events.filter((event) => event.id !== eventId));
+}
+
+function withEvents(project, trackId, update) {
+  const track = project.tracks.find((entry) => entry.id === trackId);
+  if (!track) throw new TypeError("未找到指定轨道");
+  const events = update(track.events);
+  events.sort((first, second) => first.start_beat - second.start_beat);
+  const tracks = project.tracks.map((entry) => entry === track ? { ...track, events } : entry);
+  return validateProject({ ...project, tracks });
+}
+
+export function createProjectHistory(initial, limit = 50) {
+  let current = validateProject(initial);
+  const past = [];
+  const future = [];
+  return {
+    get value() { return current; },
+    get canUndo() { return past.length > 0; },
+    get canRedo() { return future.length > 0; },
+    commit(project) {
+      if (current === project) return;
+      validateProject(project);
+      past.push(current);
+      if (past.length > limit) past.shift();
+      current = project;
+      future.length = 0;
+    },
+    undo() {
+      if (past.length === 0) return;
+      future.push(current);
+      current = past.pop();
+    },
+    redo() {
+      if (future.length === 0) return;
+      past.push(current);
+      current = future.pop();
+    },
+  };
+}
+
 export function toggleEvent(project, trackId, startBeat, duration, id) {
   const track = project.tracks.find((entry) => entry.id === trackId);
   if (!track) {
     throw new TypeError("未找到指定轨道");
   }
   const matching = track.events.find((event) => Math.abs(event.start_beat - startBeat) < beatTolerance);
-  const events = matching
-    ? track.events.filter((event) => event.id !== matching.id)
-    : [...track.events, { id, start_beat: startBeat, duration_beats: duration, velocity: 100 }];
-  events.sort((first, second) => first.start_beat - second.start_beat);
-  const tracks = project.tracks.map((entry) => entry === track ? { ...track, events } : entry);
-  return validateProject({ ...project, tracks });
+  if (matching) return removeEvent(project, trackId, matching.id);
+  return addEvent(project, trackId, { id, start_beat: startBeat, duration_beats: duration, velocity: 100 });
 }

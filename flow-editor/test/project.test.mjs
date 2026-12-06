@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { beatsToSeconds, projectBeats, secondsToBeats, setBpm, toggleEvent, validateProject } from "../src/project.mjs";
+import {
+  addEvent, beatsToSeconds, createBlankProject, createProjectHistory, editEvent, projectBeats,
+  secondsToBeats, setBars, setBpm, toggleEvent, validateProject,
+} from "../src/project.mjs";
 
 const demo = JSON.parse(await readFile(new URL("../examples/four-bars.json", import.meta.url), "utf8"));
 
@@ -67,4 +70,31 @@ test("triplet timing, optional text and zero velocity survive JSON round trips",
   assert.deepEqual(validateProject(JSON.parse(JSON.stringify(project))), project);
   project.tracks[1].events.at(-1).velocity = 128;
   assert.throws(() => validateProject(project), /力度/);
+});
+
+test("events retain extension fields and boundaries when edited", () => {
+  const project = setBars(createBlankProject(), 16);
+  const event = { id: "late", start_beat: 63, duration_beats: 1, velocity: 82, user_tag: "preserved" };
+  const added = addEvent(project, "flow", event);
+  assert.deepEqual(added.tracks[1].events, [event]);
+  const modified = editEvent(added, "flow", event.id, { start_beat: 60.33, text: "回" });
+  assert.deepEqual(modified.tracks[1].events, [{ ...event, start_beat: 60.33, text: "回" }]);
+  assert.throws(() => setBars(modified, 15), /起点/);
+  assert.throws(() => editEvent(modified, "flow", event.id, { duration_beats: -0.2 }), /长度/);
+  assert.deepEqual(added.tracks[1].events, [event]);
+});
+
+test("undo and redo preserve 50 edits and discard redo on a new edit", () => {
+  const history = createProjectHistory(demo);
+  for (let index = 80; index <= 130; index += 1) history.commit(setBpm(history.value, index));
+  for (let index = 0; index < 50; index += 1) history.undo();
+  assert.equal(history.value.bpm, 80);
+  assert.equal(history.canUndo, false);
+  for (let index = 0; index < 50; index += 1) history.redo();
+  assert.equal(history.value.bpm, 130);
+  assert.equal(history.canRedo, false);
+  history.undo();
+  history.commit(setBpm(history.value, 117));
+  assert.equal(history.canRedo, false);
+  assert.equal(history.value.bpm, 117);
 });

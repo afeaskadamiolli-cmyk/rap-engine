@@ -6,11 +6,15 @@
 npm start
 ```
 
-四小节示例会自动打开，点按时间轴可添加或删除 Kick 与 Flow 事件。修改 BPM 后按 Enter 或移出输入框，时间轴下方的总时长会随之更新。[打开 Flow Editor](http://127.0.0.1:4174)
+浏览器启动后显示四小节示例。[打开 Flow Editor](http://127.0.0.1:4174)
+
+- 点击网格添加事件，拖动事件移动，拖动右缘调整时长。选择事件后可直接编辑起点、时长、力度、文字，或点击删除。
+- 点击「吸附」可切换吸附。切换 1/8、1/16、1/32 和三连音网格会保留已有事件位置。工程支持 1–16 小节与 40–240 BPM。
+- 每次编辑自动保存至当前浏览器。可撤销和重做最近 50 步。点击「导出 JSON」可保存工程文件，点击「导入 JSON」可打开文件。[编辑示例](examples/editing-demo.json)
 
 ```powershell
 npm test
-npm run test:browser -- ../reports/flow/f0-timeline.png
+npm run test:browser -- ../reports/flow/f1-editor.png
 ```
 
 浏览器测试使用 Chrome 或 Edge。若浏览器安装在自定义位置，用 `RAP_FLOW_BROWSER` 指定可执行文件路径。

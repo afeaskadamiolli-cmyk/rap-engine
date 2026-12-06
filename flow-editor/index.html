@@ -19,17 +19,31 @@
         <div class="workspace-header">
           <div>
             <h1 id="editor-title">Flow Editor</h1>
-            <p class="guidance">点按网格添加或删除事件。</p>
+            <p class="guidance">点按网格添加。拖动事件移动，拖动右缘调整时长。</p>
           </div>
           <div class="project-controls">
             <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
+            <label class="tempo"><span>小节</span><input id="bars" type="number" min="1" max="16" step="1" value="4" required></label>
             <span class="meter" aria-label="四四拍">4/4</span>
           </div>
         </div>
         <div class="timeline">
           <div class="timeline-toolbar">
-            <h2>时间轴</h2>
-            <span class="grid-label">1/16 网格</span>
+            <div class="controls">
+              <h2>时间轴</h2>
+              <button id="undo" type="button" disabled>撤销</button>
+              <button id="redo" type="button" disabled>重做</button>
+            </div>
+            <div class="controls">
+              <label for="subdivision">网格</label>
+              <select id="subdivision">
+                <option value="2">1/8</option>
+                <option value="4" selected>1/16</option>
+                <option value="8">1/32</option>
+                <option value="3">三连音</option>
+              </select>
+              <label class="snap"><input id="snap" type="checkbox" checked>吸附</label>
+            </div>
           </div>
           <div class="timeline-scroll" tabindex="0" aria-label="节奏网格">
             <div id="sequencer" class="sequencer"></div>
@@ -38,6 +52,29 @@
             <span id="summary">正在加载工程</span>
             <span id="error" role="status"></span>
           </footer>
+        </div>
+        <div class="editor-details">
+          <section class="detail-panel" aria-labelledby="event-title">
+            <h2 id="event-title">事件</h2>
+            <p id="selection-help" class="empty-selection">在时间轴选择一个事件。</p>
+            <fieldset id="event-fields" hidden aria-label="选中事件">
+              <label>起点（拍）<input id="event-start" type="number" min="0" step="any"></label>
+              <label>时长（拍）<input id="event-duration" type="number" min="0" step="any"></label>
+              <label>力度<input id="event-velocity" type="number" min="0" max="127" step="1"></label>
+              <label class="text-field">文字<input id="event-text" type="text"></label>
+              <button id="remove-event" type="button">删除事件</button>
+            </fieldset>
+          </section>
+          <section class="detail-panel project-files" aria-labelledby="files-title">
+            <h2 id="files-title">工程</h2>
+            <div class="controls">
+              <button id="new-project" type="button">新建空白</button>
+              <button id="import-project" type="button">导入 JSON</button>
+              <button id="export-project" type="button">导出 JSON</button>
+              <input id="project-file" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p id="save-status" class="empty-selection" role="status"></p>
+          </section>
         </div>
       </section>
     </main>
