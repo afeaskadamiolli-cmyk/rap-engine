@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "bpm": 140,
+  "time_signature": [4, 4],
+  "bars": 4,
+  "tracks": [
+    {
+      "id": "kick",
+      "instrument": "kick",
+      "events": [
+        { "id": "k1", "start_beat": 0, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "k2", "start_beat": 2, "duration_beats": 0.25, "velocity": 100 },
+        { "id": "k3", "start_beat": 4, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "k4", "start_beat": 6, "duration_beats": 0.25, "velocity": 100 },
+        { "id": "k5", "start_beat": 8, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "k6", "start_beat": 10, "duration_beats": 0.25, "velocity": 100 },
+        { "id": "k7", "start_beat": 12, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "k8", "start_beat": 14, "duration_beats": 0.25, "velocity": 100 }
+      ]
+    },
+    {
+      "id": "flow",
+      "instrument": "hi_hat",
+      "events": [
+        { "id": "f1", "start_beat": 0.75, "duration_beats": 0.5, "velocity": 120, "text": "" },
+        { "id": "f2", "start_beat": 1.5, "duration_beats": 0.25, "velocity": 92 },
+        { "id": "f3", "start_beat": 2.75, "duration_beats": 0.5, "velocity": 105 },
+        { "id": "f4", "start_beat": 3.5, "duration_beats": 0.25, "velocity": 80 },
+        { "id": "f5", "start_beat": 4.25, "duration_beats": 0.25, "velocity": 118 },
+        { "id": "f6", "start_beat": 4.5, "duration_beats": 0.25, "velocity": 87 },
+        { "id": "f7", "start_beat": 5, "duration_beats": 0.5, "velocity": 108 },
+        { "id": "f8", "start_beat": 6.75, "duration_beats": 0.5, "velocity": 101 },
+        { "id": "f9", "start_beat": 8, "duration_beats": 0.5, "velocity": 121 },
+        { "id": "f10", "start_beat": 8.75, "duration_beats": 0.25, "velocity": 87 },
+        { "id": "f11", "start_beat": 9.25, "duration_beats": 0.5, "velocity": 104 },
+        { "id": "f12", "start_beat": 10.5, "duration_beats": 0.25, "velocity": 77 },
+        { "id": "f13", "start_beat": 11.25, "duration_beats": 0.5, "velocity": 103 },
+        { "id": "f14", "start_beat": 12.5, "duration_beats": 0.5, "velocity": 118 },
+        { "id": "f15", "start_beat": 13.25, "duration_beats": 0.25, "velocity": 78 },
+        { "id": "f16", "start_beat": 13.75, "duration_beats": 0.5, "velocity": 112 },
+        { "id": "f17", "start_beat": 14.75, "duration_beats": 0.25, "velocity": 94 }
+      ]
+    }
+  ]
+}

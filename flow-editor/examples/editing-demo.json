@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "bpm": 108,
+  "time_signature": [4, 4],
+  "bars": 4,
+  "tracks": [
+    {
+      "id": "kick",
+      "instrument": "kick",
+      "events": [
+        { "id": "d-k1", "start_beat": 0, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "d-k2", "start_beat": 4, "duration_beats": 0.25, "velocity": 102 },
+        { "id": "d-k3", "start_beat": 8, "duration_beats": 0.25, "velocity": 112 },
+        { "id": "d-k4", "start_beat": 12, "duration_beats": 0.25, "velocity": 102 }
+      ]
+    },
+    {
+      "id": "flow",
+      "instrument": "hi_hat",
+      "events": [
+        { "id": "d-f1", "start_beat": 0.3333333333333333, "duration_beats": 0.3333333333333333, "velocity": 75, "text": "脚" },
+        { "id": "d-f2", "start_beat": 0.6666666666666666, "duration_beats": 0.3333333333333333, "velocity": 115, "text": "下" },
+        { "id": "d-f3", "start_beat": 2.75, "duration_beats": 0.5, "velocity": 100, "text": "电" },
+        { "id": "d-f4", "start_beat": 5.5, "duration_beats": 0.25, "velocity": 80, "text": "梯" },
+        { "id": "d-f5", "start_beat": 6.333333333333333, "duration_beats": 0.3333333333333333, "velocity": 121, "text": "口" },
+        { "id": "d-f6", "start_beat": 12.125, "duration_beats": 0.375, "velocity": 90, "text": "灯" }
+      ]
+    }
+  ]
+}
