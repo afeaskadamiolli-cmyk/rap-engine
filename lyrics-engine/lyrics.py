@@ -4,10 +4,12 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from raplyrics.comparison import compare
 from raplyrics.corpus import JsonLinesSource, Policy, collect
 from raplyrics.evaluation import evaluate, run_task
 from raplyrics.providers import provider_from_args
 from raplyrics.retrieval import Augmentation, refresh_index, search
+from raplyrics.scoring import score
 from raplyrics.tasks import TASKS, Task
 
 
@@ -50,6 +52,19 @@ def build_parser():
     benchmark.add_argument("--seed", type=int, default=41)
     add_provider_options(benchmark)
 
+    comparison = commands.add_parser("compare", help="按 E0、E1、E3、E4 生成匿名对照评审")
+    comparison.add_argument("--split", choices=("development", "blind"), default="development")
+    comparison.add_argument("--benchmarks", type=Path, default=BENCHMARKS)
+    comparison.add_argument("--output", type=Path, required=True, help="新建的实验目录")
+    comparison.add_argument("--corpus-db", type=Path, required=True)
+    comparison.add_argument("--include-synthetic", action="store_true", help="允许自编演练材料参与")
+    comparison.add_argument("--seed", type=int, help="复现调度和匿名顺序用种子，默认随机")
+    add_provider_options(comparison)
+
+    scoring = commands.add_parser("score", help="对已填写的匿名评审复算指标")
+    scoring.add_argument("--experiment", type=Path, required=True)
+    scoring.add_argument("--ratings", type=Path, required=True)
+
     intake = commands.add_parser("collect", help="向本地 SQLite 增量导入经过授权检查的 JSONL")
     intake.add_argument("--input", type=Path, required=True)
     intake.add_argument("--policy", type=Path, required=True)
@@ -90,6 +105,18 @@ def main(argv=None):
             result = evaluate(provider_from_args(args), args.benchmarks, args.output, args.split, args.seed)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return int(any(set(split["status"]) != {"ok"} for split in result["splits"].values()))
+        if args.command == "compare":
+            result = compare(provider_from_args(args), args.benchmarks, args.output, args.split,
+                             args.seed, args.corpus_db, args.include_synthetic)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return int(result["pairable_cases"] != result["cases"])
+        if args.command == "score":
+            try:
+                result = score(args.experiment, args.ratings)
+            except (KeyError, TypeError) as exc:
+                raise ValueError(f"实验或评分记录格式无效（{exc}）") from exc
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.command == "index":
             result = refresh_index(args.db, args.include_synthetic, args.rebuild)
             print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -1,0 +1,3305 @@
+{
+  "run_id": "ded65c1d-3237-4138-ace7-21f1ab8216c5",
+  "cases": [
+    {
+      "case_id": "r01",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "r02",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "r03",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "r04",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "r05",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "r06",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i01",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i02",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i03",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i04",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i05",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "i06",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f01",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f02",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f03",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f04",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f05",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "f06",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c01",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c02",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c03",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c04",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c05",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "c06",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v01",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v02",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v03",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v04",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v05",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    },
+    {
+      "case_id": "v06",
+      "eligible": true,
+      "scores": {
+        "A": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "B": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "C": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        },
+        "D": {
+          "ratings": {
+            "speech": null,
+            "attitude": null,
+            "creativity": null,
+            "context": null,
+            "rhyme": null
+          },
+          "forced_rhyme": null,
+          "obvious_ai": null,
+          "usable_candidate": null,
+          "rhyme_targets": null,
+          "syllable_targets": null,
+          "reproductions": null
+        }
+      },
+      "pairs": [
+        {
+          "groups": [
+            "A",
+            "B"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "A",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "C"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "B",
+            "D"
+          ],
+          "preferred": null
+        },
+        {
+          "groups": [
+            "C",
+            "D"
+          ],
+          "preferred": null
+        }
+      ]
+    }
+  ]
+}

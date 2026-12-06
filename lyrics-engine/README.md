@@ -43,6 +43,31 @@ python -B lyrics-engine/lyrics.py generate ideas --context '凌晨下夜和老�
 
 无第三方依赖的模式内置常见韵脚字，搜索结果中的 `rhyme_coverage` 显示已解析行数。安装可选依赖 `pypinyin` 可扩大汉字读音覆盖，之后重新运行 `index`。词表、近韵规则与提取置信度属于启发式规则，真实语料抽样校准见阶段验收。
 
+## 对照实验与人工复算
+
+先运行“本地检索和语料增强”中的导入和索引命令，再从仓库根目录运行以下命令。默认分组为 `development`。
+
+~~~powershell
+python -B lyrics-engine/lyrics.py compare --split development --corpus-db private/lyrics-index.sqlite --include-synthetic --seed 41 --output private/lyrics-comparison-1
+python -B lyrics-engine/lyrics.py score --experiment private/lyrics-comparison-1 --ratings private/lyrics-comparison-1/review/ratings.json
+~~~
+
+每题使用同一任务、候选数、Provider、模型和参数。E0 使用通用指令，E1 使用中文说唱任务指令，E3 在 E1 上加入韵尾、场景、意象及俚语，E4 在 E1 上加入表达技法。内置占位 Provider 用于演练，真实模型选择与 `generate` 相同。最终路线与门槛正式冻结后用 `--split blind` 读取盲测集。真实运行选择授权的数据和模型，移除演练开关 `--include-synthetic`。
+
+将 `review/candidates.md` 和 `review/ratings.json` 一起交给评审。完整响应与失败记录、组别映射、参数、延迟、费用及覆盖率保存在 `internal/`。每题独立随机化调用和评审顺序，可通过固定 `--seed` 复核分配。缺失、结构异常或候选数不一致的题记录为无法配对。
+
+评审按组填写 `ratings` 中的五项 1–5 分，纯联想且无押韵要求时 `rhyme` 可填 `"N/A"`。在 `preferred` 填该对获胜的组字母或 `"tie"`。其余字段填写规则如下。
+
+| 字段 | 值与统计单位 |
+|---|---|
+| `obvious_ai` | 布尔值，候选组是否有明显 AI 味 |
+| `usable_candidate` | 布尔值，该组 Top-5 至少有一条能用、修改后能用或能产生灵感 |
+| `forced_rhyme` | `numerator` 为明显硬凑韵脚的歌词行数，`denominator` 为可评估歌词行数 |
+| `rhyme_targets`、`syllable_targets` | `numerator` 为命中约束的单位数，`denominator` 为该题应审核的约束单位数 |
+| `reproductions` | `numerator` 为确认的不当直接复现候选数，`denominator` 为完成人工核验的候选数 |
+
+保留空字段为 `null`。复算时显示分子、分母、未评分与平局数。L4 配对胜率的分母纳入已评审平局。句数检查按应提交的候选数计分，失败和缺少的候选也计入分母。演练结果带 `execution: fixture`，真实人工指标在收到评分后生成。
+
 ## 自动测试
 
 ~~~powershell

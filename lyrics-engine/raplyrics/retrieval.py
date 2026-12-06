@@ -163,11 +163,12 @@ def substring_windows(text, width):
 
 
 class Augmentation:
-    def __init__(self, db_path, include_synthetic=False, enabled=True, limit=3):
+    def __init__(self, db_path, include_synthetic=False, enabled=True, limit=3, material_keys=None):
         self.db_path = db_path
         self.include_synthetic = include_synthetic
         self.enabled = enabled
         self.limit = limit
+        self.material_keys = material_keys
 
     def build_context(self, task, provider):
         if not self.enabled:
@@ -192,6 +193,8 @@ class Augmentation:
                 "slang": [item["value"] for item in match["features"] if item["kind"] == "slang"][:3],
                 "concepts": [item["value"] for item in match["features"] if item["kind"] == "concept"][:4],
             }
+            if self.material_keys is not None:
+                material = {key: value for key, value in material.items() if key in self.material_keys}
             if any(material.values()):
                 selections.append({"song_id": source["song_id"], "source_url": source["source_url"],
                                    "allowed_uses": source["allowed_uses"], "material": material})

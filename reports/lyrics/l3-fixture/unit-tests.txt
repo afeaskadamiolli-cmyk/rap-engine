@@ -1,0 +1,23 @@
+test_failed_call_preserved_and_excluded_from_pairing (test_comparison.ComparisonTests.test_failed_call_preserved_and_excluded_from_pairing) ... ok
+test_four_arms_share_conditions_and_blind_mapping_varies_by_case (test_comparison.ComparisonTests.test_four_arms_share_conditions_and_blind_mapping_varies_by_case) ... ok
+test_pure_creativity_can_omit_rhyme_weight (test_comparison.ComparisonTests.test_pure_creativity_can_omit_rhyme_weight) ... ok
+test_rescore_keeps_missing_data_ties_and_denominators (test_comparison.ComparisonTests.test_rescore_keeps_missing_data_ties_and_denominators) ... ok
+test_cleaning_preserves_mixed_text_and_refrain (test_lyrics.CorpusTests.test_cleaning_preserves_mixed_text_and_refrain) ... ok
+test_collection_gap_rights_duplicates_and_idempotence (test_lyrics.CorpusTests.test_collection_gap_rights_duplicates_and_idempotence) ... ok
+test_read_attempts_and_failure_metadata (test_lyrics.CorpusTests.test_read_attempts_and_failure_metadata) ... ok
+test_all_five_task_types (test_lyrics.GenerationTests.test_all_five_task_types) ... ok
+test_benchmark_split_isolated_and_deterministic_review (test_lyrics.GenerationTests.test_benchmark_split_isolated_and_deterministic_review) ... ok
+test_invalid_completion_is_retained_with_trace (test_lyrics.GenerationTests.test_invalid_completion_is_retained_with_trace) ... ok
+test_provider_failure_keeps_response (test_lyrics.GenerationTests.test_provider_failure_keeps_response) ... ok
+test_task_constraints_reject_incomplete_input (test_lyrics.GenerationTests.test_task_constraints_reject_incomplete_input) ... ok
+test_pinyin_normalization (test_retrieval.EndingTests.test_pinyin_normalization) ... ok
+test_single_multi_and_near_rhyme (test_retrieval.EndingTests.test_single_multi_and_near_rhyme) ... ok
+test_build_incremental_rebuild_and_permission_scope (test_retrieval.RetrievalTests.test_build_incremental_rebuild_and_permission_scope) ... ok
+test_prompt_audit_overlap_disable_and_external_gate (test_retrieval.RetrievalTests.test_prompt_audit_overlap_disable_and_external_gate) ... ok
+test_rights_removal_deletes_index_inside_intake_transaction (test_retrieval.RetrievalTests.test_rights_removal_deletes_index_inside_intake_transaction) ... ok
+test_semantic_keyword_rhyme_and_features (test_retrieval.RetrievalTests.test_semantic_keyword_rhyme_and_features) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.282s
+
+OK

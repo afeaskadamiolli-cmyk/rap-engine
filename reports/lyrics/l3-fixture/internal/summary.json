@@ -1,0 +1,71 @@
+{
+  "run_id": "ded65c1d-3237-4138-ace7-21f1ab8216c5",
+  "experiment": "raplyrics-e0-e1-e3-e4-v1",
+  "execution": "fixture",
+  "split": "development",
+  "benchmark_sha256": "d3f77793d6dd245208d94031c1adcc4a8d58ebb22ce54e8cbfcff79b6a58adf0",
+  "seed": 41,
+  "provider": "mock",
+  "requested_model": "offline-fixture-v1",
+  "params": {},
+  "indexed_material": {
+    "synthetic": 3
+  },
+  "calls_by_arm": {
+    "E0": {
+      "calls": 30,
+      "status": {
+        "ok": 30
+      },
+      "served_models": {
+        "offline-fixture-v1": 30
+      },
+      "retrieval_used": 0,
+      "average_latency_ms": 1.008,
+      "cost_usd_reported": 0,
+      "calls_with_cost": 30
+    },
+    "E1": {
+      "calls": 30,
+      "status": {
+        "ok": 30
+      },
+      "served_models": {
+        "offline-fixture-v1": 30
+      },
+      "retrieval_used": 0,
+      "average_latency_ms": 1.049,
+      "cost_usd_reported": 0,
+      "calls_with_cost": 30
+    },
+    "E3": {
+      "calls": 30,
+      "status": {
+        "ok": 30
+      },
+      "served_models": {
+        "offline-fixture-v1": 30
+      },
+      "retrieval_used": 24,
+      "average_latency_ms": 1.034,
+      "cost_usd_reported": 0,
+      "calls_with_cost": 30
+    },
+    "E4": {
+      "calls": 30,
+      "status": {
+        "ok": 30
+      },
+      "served_models": {
+        "offline-fixture-v1": 30
+      },
+      "retrieval_used": 20,
+      "average_latency_ms": 1.027,
+      "cost_usd_reported": 0,
+      "calls_with_cost": 30
+    }
+  },
+  "cases": 30,
+  "pairable_cases": 30,
+  "human_review": "unscored"
+}

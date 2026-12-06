@@ -21,8 +21,8 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run_task(task, provider, augmentation=None):
-    messages = task.prompt()
+def run_task(task, provider, augmentation=None, *, baseline=False):
+    messages = task.prompt(baseline=baseline)
     rag = None
     if augmentation is not None:
         rag = augmentation.build_context(task, provider)

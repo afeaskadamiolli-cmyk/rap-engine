@@ -10,6 +10,14 @@ TASKS = {
     "verse": "写多行的原创说唱实验片段，每个候选单独成段，并按指定句数换行。",
 }
 
+BASELINE_TASKS = {
+    "rhyme": "生成中文韵脚词组。",
+    "ideas": "生成创意联想。",
+    "fill": "填写歌词中的〔空〕，只输出可填入的文字。",
+    "continue": "续写现有歌词。",
+    "verse": "写中文说唱歌词。",
+}
+
 RUBRIC = {
     "speech": {"label": "自然口语", "weight": 25},
     "attitude": {"label": "态度与表达张力", "weight": 25},
@@ -59,7 +67,7 @@ class Task:
     def from_mapping(cls, data):
         return cls(**{field.name: data[field.name] for field in fields(cls) if field.name in data})
 
-    def prompt(self):
+    def prompt(self, baseline=False):
         constraints = [
             f"创作语境：{self.context}",
             *[f"{label}：{value}" for label, value in (
@@ -72,14 +80,15 @@ class Task:
             ) if value],
             f"提供 {self.candidates} 组互不重复的候选。",
         ]
+        instruction = BASELINE_TASKS[self.kind] if baseline else TASKS[self.kind]
+        role = "请提供原创写作素材。" if baseline else "你是中文说唱的创作助手，提供原创写作素材。"
         return [
             {
                 "role": "system",
-                "content": '你是中文说唱的创作助手，提供原创写作素材。'
-                           '输出 JSON 对象 {"candidates":[{"text":"候选","note":"简短备注"}]}。'
-                           'text 和 note 都是字符串，多行用 JSON 换行表示。',
+                "content": role + '输出 JSON 对象 {"candidates":[{"text":"候选","note":"简短备注"}]}。'
+                                  'text 和 note 都是字符串，多行用 JSON 换行表示。',
             },
-            {"role": "user", "content": "\n".join([TASKS[self.kind], *constraints])},
+            {"role": "user", "content": "\n".join([instruction, *constraints])},
         ]
 
 
