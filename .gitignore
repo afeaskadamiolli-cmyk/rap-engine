@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+private/
+*.sqlite*
+*.db
+*.safetensors
+*.pt
+*.gguf
+test-results/
