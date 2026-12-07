@@ -349,6 +349,7 @@ function snapBeat(beat) {
 }
 
 sequencer.addEventListener("click", (interaction) => {
+  if (interaction.button !== 0) return;
   const row = interaction.target.closest("[data-track]");
   if (!row) return;
   const note = interaction.target.closest(".note");
@@ -373,15 +374,24 @@ sequencer.addEventListener("click", (interaction) => {
   }
 });
 
+sequencer.addEventListener("contextmenu", (interaction) => {
+  const note = interaction.target.closest(".note");
+  if (!note || interaction.button !== 2) return;
+  interaction.preventDefault();
+  if (drag) return;
+  const { track } = note.closest("[data-track]").dataset;
+  commit((project) => removeEvent(project, track, note.dataset.eventId));
+});
+
 sequencer.addEventListener("pointerdown", (interaction) => {
   const note = interaction.target.closest(".note");
-  if (!note || interaction.button !== 0) return;
+  if (!note || interaction.button !== 0 || drag) return;
   const row = note.closest("[data-track]");
   select(row.dataset.track, note.dataset.eventId);
   const event = selectedEvent();
   const grid = note.closest(".step-grid");
   drag = {
-    note, event, grid, pointerId: interaction.pointerId, x: interaction.clientX,
+    note, event, grid, trackId: row.dataset.track, pointerId: interaction.pointerId, x: interaction.clientX,
     width: grid.getBoundingClientRect().width,
     scroll: $("sequencer").parentElement.scrollLeft,
     resize: Boolean(interaction.target.closest(".note-handle")),
@@ -408,16 +418,17 @@ sequencer.addEventListener("pointermove", (interaction) => {
 
 function finishDrag(interaction) {
   if (drag?.pointerId !== interaction.pointerId) return;
-  const { changes, grid } = drag;
+  const { changes, event, grid, trackId } = drag;
   drag = undefined;
   if (grid.hasPointerCapture(interaction.pointerId)) grid.releasePointerCapture(interaction.pointerId);
   if (!changes) return;
-  if (interaction.type === "pointerup") commit((project) => moveSelection(project, changes));
+  if (interaction.type === "pointerup") commit((project) => editEvent(project, trackId, event.id, changes));
   else renderGrid();
 }
 
 sequencer.addEventListener("pointerup", finishDrag);
 sequencer.addEventListener("pointercancel", finishDrag);
+sequencer.addEventListener("lostpointercapture", finishDrag);
 
 function travel(action) {
   const previous = history.value;
