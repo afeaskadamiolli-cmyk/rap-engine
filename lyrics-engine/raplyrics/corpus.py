@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS songs (
     song_id TEXT PRIMARY KEY,
     artist TEXT NOT NULL,
     title TEXT NOT NULL,
-    release_year INTEGER NOT NULL,
+    release_year INTEGER,
     source_url TEXT NOT NULL UNIQUE,
     retrieved_at TEXT NOT NULL,
     rights_status TEXT NOT NULL,
@@ -209,17 +209,17 @@ def recheck_stored_rights(db, policy, observed_at, record, source_prefix=None, *
             record({"status": "rights_reconciled", "source_url": row["source_url"], "allowed_uses": json.loads(uses)})
 
 
-def process_row(db, policy, row, observed_at, *, work=None):
+def process_row(db, policy, row, observed_at, *, work=None, allow_unknown_year=False):
     if not isinstance(row, dict):
         raise ValueError("记录须为对象")
     artist, title, url, year = (row.get(field) for field in ("artist", "title", "source_url", "release_year"))
     if not isinstance(artist, str) or not artist.strip() or not isinstance(title, str) or not title.strip():
         raise ValueError("缺少歌手或标题")
-    if valid_https(url) is None or type(year) is not int:
+    if valid_https(url) is None or (type(year) is not int and not (allow_unknown_year and year is None)):
         raise ValueError("需要带 HTTPS 来源 URL 及整数发行年")
     if key(artist) not in policy.artists:
         return {"status": "artist_out_of_scope", "source_url": url}
-    if not 2010 <= year <= 2026:
+    if year is not None and not 2010 <= year <= 2026:
         return {"status": "release_year_out_of_scope", "source_url": url}
     rights_status = row.get("rights_status", "unknown")
     if rights_status not in ("authorized", "unknown", "denied"):

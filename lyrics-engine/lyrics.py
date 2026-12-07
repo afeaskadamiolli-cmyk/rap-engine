@@ -9,6 +9,7 @@ from raplyrics.corpus import JsonLinesSource, Policy, collect
 from raplyrics.evaluation import evaluate, run_task
 from raplyrics.lrclib import LrclibClient, collect_lrclib
 from raplyrics.netease import collect_netease
+from raplyrics.netease_batch import build_netease_corpus
 from raplyrics.providers import provider_from_args
 from raplyrics.retrieval import Augmentation, refresh_index, search
 from raplyrics.scoring import score
@@ -96,6 +97,11 @@ def build_parser():
     netease.add_argument("--db", type=Path, required=True)
     netease.add_argument("--report", type=Path, required=True)
 
+    netease_corpus = commands.add_parser("build-netease-corpus", help="校验本地网易云歌词清单并重建独立检索库")
+    netease_corpus.add_argument("--manifest", type=Path, required=True)
+    netease_corpus.add_argument("--policy", type=Path, required=True)
+    netease_corpus.add_argument("--db", type=Path, required=True)
+
     index = commands.add_parser("index", help="构建或增量更新本地特征索引")
     index.add_argument("--db", type=Path, required=True)
     index.add_argument("--rebuild", action="store_true", help="先移除旧索引后重建")
@@ -162,6 +168,10 @@ def main(argv=None):
             if len(paths) != 5:
                 raise ValueError("数据库、作品清单、艺人清单、授权规则与报告需要使用独立路径")
             result = collect_netease(args.manifest, args.artists, Policy.load(args.policy), args.db, args.report)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "build-netease-corpus":
+            result = build_netease_corpus(args.manifest, args.policy, args.db)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.db.resolve() in {args.input.resolve(), args.policy.resolve(), args.report.resolve()}:

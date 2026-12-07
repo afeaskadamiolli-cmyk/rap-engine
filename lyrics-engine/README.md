@@ -64,6 +64,18 @@ python -B lyrics-engine/lyrics.py index --db private/corpus.sqlite
 
 同批优先清单标明的正式版，再按标准化曲名、发行年与单曲 ID 选择。只有另版有可用正文时可收录该版。后续批次保留已收录的版本。导入日志记录跳过的版本、缺文件、粉丝证据和授权检查结果。每次运行使用新的报告文件名。
 
+## 八位指定艺人的网易云语料库
+
+直接使用本地 `private/netease-eight/manifest.json` 与对应原文 LRC 文件。构建时按保留版核对录音分组、艺人 ID、来源和内容哈希，再建立检索索引。清单中缺失的发行年保留为空。本批语料的授权文件为 `private/netease-eight/rag-policy.json`，用途限非商用本地存储和检索。构建或校验中断时，上次构建的库仍可查询。
+
+~~~powershell
+python -B lyrics-engine/lyrics.py build-netease-corpus --manifest private/netease-eight/manifest.json --policy private/netease-eight/rag-policy.json --db private/netease-eight/rag.sqlite
+python -B lyrics-engine/lyrics.py search --db private/netease-eight/rag.sqlite --mode keyword --query '兄弟'
+python -B lyrics-engine/lyrics.py search --db private/netease-eight/rag.sqlite --mode semantic --query '凌晨下班回家'
+python -B lyrics-engine/lyrics.py search --db private/netease-eight/rag.sqlite --mode rhyme --rhyme '街头'
+python -B lyrics-engine/lyrics.py generate ideas --context '凌晨下班后走到街口' --theme '夜班' --rhyme '街头' --candidates 1 --corpus-db private/netease-eight/rag.sqlite
+~~~
+
 ## 本地检索和语料增强
 
 ~~~powershell
