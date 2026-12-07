@@ -1,6 +1,6 @@
 # F8 原曲时间基准与时间轴缩放验收
 
-实现提交 cb5f6ba4c4f879a7bf671f3c4d4796e13088d6ef，使用 Node.js 22.20.0 和 Chromium 158 从该提交解出的 Flow Editor 验收。
+实现提交 cb5f6ba4c4f879a7bf671f3c4d4796e13088d6ef，分析状态作用域修复为 e0c49d9，使用 Node.js 22.20.0 和 Chromium 158 从这两个提交解出的 Flow Editor 验收。
 
 | 验收 ID | 结果 | 证据 |
 |---|---|---|
