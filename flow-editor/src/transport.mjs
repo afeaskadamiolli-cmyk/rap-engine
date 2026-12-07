@@ -1,5 +1,6 @@
 import { beatsToSeconds, projectBeats, secondsToBeats } from "./project.mjs";
 import { makeDrumBuffer, trackAudio } from "./sounds.mjs";
+import { referencePlaybackEvents } from "./reference-audio.mjs";
 
 const lookahead = 0.14;
 const startLead = 0.08;
@@ -66,6 +67,26 @@ export function createTransport(context, {
   let stoppedAt = 0;
   let cycle = 0;
   let index = 0;
+  let referenceBuffer;
+  let referenceGain;
+
+  function setReferenceGain(value) {
+    if (referenceGain) referenceGain.gain.setTargetAtTime(value, context.currentTime, 0.01);
+  }
+
+  function playReference(event, when, now) {
+    const delay = Math.max(now - when, 0);
+    if (delay >= event.duration) return;
+    const source = context.createBufferSource();
+    source.buffer = referenceBuffer;
+    source.connect(referenceGain);
+    source.onended = () => {
+      source.disconnect();
+      active.delete(source);
+    };
+    source.start(when + delay, event.offset + delay, event.duration - delay);
+    active.add(source);
+  }
 
   function position() {
     if (state !== "playing") return stoppedAt;
@@ -107,7 +128,11 @@ export function createTransport(context, {
       const event = plan.events[index];
       const when = firstAt + cycle * plan.period + event.second - offsetSeconds;
       if (when >= horizon) break;
-      if (when < now - cutoff) {
+      if (event.kind === "reference") {
+        playReference(event, when, Math.max(now, firstAt));
+      } else if (cycle === 0 && event.second < offsetSeconds) {
+        // A reference slice that spans the seek position may precede already played drum events.
+      } else if (when < now - cutoff) {
         onMiss?.({ event, when, now, cycle });
       } else {
         const scheduled = Math.max(now, when);
@@ -129,7 +154,8 @@ export function createTransport(context, {
   return {
     get state() { return state; },
     position,
-    play(project, range, from) {
+    setReferenceGain,
+    play(project, range, from, reference) {
       if (state === "playing") return;
       const fresh = playbackPlan(project, range);
       const candidate = from ?? (state === "paused" ? stoppedAt : fresh.start);
@@ -137,9 +163,24 @@ export function createTransport(context, {
       cancelVoices();
       plan = fresh;
       offsetSeconds = beatsToSeconds(resume - plan.start, plan.bpm);
+      referenceBuffer = reference?.clip.buffer;
+      if (reference) {
+        if (!referenceGain) {
+          referenceGain = context.createGain();
+          referenceGain.connect(output);
+        }
+        referenceGain.gain.cancelScheduledValues(context.currentTime);
+        referenceGain.gain.setValueAtTime(reference.gain, context.currentTime);
+        const start = beatsToSeconds(plan.start, plan.bpm);
+        for (const event of referencePlaybackEvents(reference.clip, start, plan.period)) {
+          plan.events.push(event);
+        }
+        plan.events.sort((a, b) => a.second - b.second);
+      }
       firstAt = context.currentTime + startLead;
       cycle = 0;
-      index = plan.events.findIndex((event) => event.second >= offsetSeconds);
+      index = plan.events.findIndex((event) => event.second >= offsetSeconds ||
+        (event.kind === "reference" && event.second + event.duration > offsetSeconds));
       if (index < 0) {
         index = plan.loop ? 0 : plan.events.length;
         cycle = 1;
@@ -158,6 +199,7 @@ export function createTransport(context, {
     },
     stop(beat = plan?.start ?? 0) {
       halt("stopped", beat, true);
+      referenceBuffer = undefined;
     },
   };
 }

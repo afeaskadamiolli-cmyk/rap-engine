@@ -1,4 +1,5 @@
 import { trackAudio, voices } from "./sounds.mjs";
+import { fillPattern, keepAsManual, STEPS_PER_BEAT } from "./patterns.mjs";
 
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 40;
@@ -7,6 +8,7 @@ export const MAX_BARS = 600;
 
 const instruments = new Set(["kick", "hi_hat", "snare"]);
 const beatTolerance = 1e-9;
+export const STEPS_PER_BAR = BEATS_PER_BAR * STEPS_PER_BEAT;
 
 function validNumber(value, min, max) {
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
@@ -18,6 +20,19 @@ function objectValue(value) {
 
 function nonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
+}
+
+function validateBars(bars) {
+  if (!Number.isInteger(bars) || !validNumber(bars, 1, MAX_BARS)) {
+    throw new RangeError("小节数必须为 1 至 600 的整数");
+  }
+}
+
+function validatePattern(steps) {
+  if (!Array.isArray(steps) || !steps.length || new Set(steps).size !== steps.length ||
+    !Array.from(steps).every((step) => Number.isInteger(step) && validNumber(step, 0, STEPS_PER_BAR - 1))) {
+    throw new RangeError("步进循环必须包含有效且不重复的步进格");
+  }
 }
 
 export function projectBeats(project) {
@@ -49,9 +64,7 @@ export function validateProject(project) {
   if (!Array.isArray(signature) || signature.length !== 2 || signature[0] !== 4 || signature[1] !== 4) {
     throw new RangeError("工程拍号必须为 4/4");
   }
-  if (!Number.isInteger(project.bars) || !validNumber(project.bars, 1, MAX_BARS)) {
-    throw new RangeError("小节数必须为 1 至 600 的整数");
-  }
+  validateBars(project.bars);
   if (!Array.isArray(project.tracks) || project.tracks.length === 0) {
     throw new TypeError("工程必须包含轨道");
   }
@@ -66,6 +79,7 @@ export function validateProject(project) {
     if (!instruments.has(track.instrument) || !Array.isArray(track.events)) {
       throw new TypeError("轨道必须使用已知音色并包含事件数组");
     }
+    if (Object.hasOwn(track, "step_pattern")) validatePattern(track.step_pattern);
     if (Object.hasOwn(track, "audio")) {
       if (!objectValue(track.audio)) throw new TypeError("轨道试听配置必须为对象");
       const { volume, muted, voice } = trackAudio(track);
@@ -91,6 +105,9 @@ export function validateProject(project) {
       if (Object.hasOwn(event, "text") && typeof event.text !== "string") {
         throw new TypeError("事件文字必须为字符串");
       }
+      if (Object.hasOwn(event, "pattern_generated") && event.pattern_generated !== true) {
+        throw new TypeError("步进事件标记必须为 true");
+      }
     }
   }
   return project;
@@ -114,7 +131,40 @@ export function createBlankProject() {
 }
 
 export function setBars(project, bars) {
-  return validateProject({ ...project, bars });
+  validateBars(bars);
+  if (bars === project.bars) return project;
+  const tracks = project.tracks.map((track) => {
+    if (!track.step_pattern) return track;
+    const events = bars > project.bars
+      ? fillPattern(track, BEATS_PER_BAR, project.bars, bars, track.step_pattern)
+      : track.events.filter((event) => !event.pattern_generated ||
+        event.start_beat + event.duration_beats <= bars * BEATS_PER_BAR);
+    return { ...track, events };
+  });
+  return validateProject({ ...project, bars, tracks });
+}
+
+export function setStepPattern(project, trackId, steps) {
+  const existing = project.tracks.find(({ id }) => id === trackId);
+  if (Array.isArray(steps) && steps.length === 0) {
+    if (!existing?.step_pattern) return project;
+    const { step_pattern, ...manual } = existing;
+    const tracks = project.tracks.map((track) => track === existing
+      ? { ...manual, events: manual.events.map(keepAsManual) }
+      : track);
+    return validateProject({ ...project, tracks });
+  }
+  validatePattern(steps);
+  const instrument = trackId === "flow" ? "hi_hat" : trackId;
+  if (!existing && !instruments.has(instrument)) throw new TypeError("未找到指定轨道");
+  const track = existing ?? { id: trackId, instrument, events: [] };
+  const step_pattern = [...steps].sort((first, second) => first - second);
+  const events = fillPattern(track, BEATS_PER_BAR, 0, project.bars, step_pattern, true);
+  const updated = { ...track, step_pattern, events };
+  const tracks = existing
+    ? project.tracks.map((entry) => entry === existing ? updated : entry)
+    : [...project.tracks, updated];
+  return validateProject({ ...project, tracks });
 }
 
 export function setTrackAudio(project, trackId, changes) {
@@ -128,22 +178,22 @@ export function addEvent(project, trackId, event) {
 }
 
 export function replaceFlowEvents(project, events, bars = project.bars) {
-  project = { ...project, bars };
-  if (project.tracks.some((track) => track.id === "flow")) {
-    return withEvents(project, "flow", () => [...events]);
-  }
-  const track = { id: "flow", instrument: "hi_hat", events: [...events] };
-  return validateProject({ ...project, tracks: [...project.tracks, track] });
+  const flow = project.tracks.find((track) => track.id === "flow");
+  const { step_pattern, ...track } = flow ?? { id: "flow", instrument: "hi_hat" };
+  const empty = { ...track, events: [] };
+  const tracks = flow ? project.tracks.map((entry) => entry === flow ? empty : entry) : [...project.tracks, empty];
+  const resized = setBars({ ...project, tracks }, bars);
+  return withEvents(resized, "flow", () => [...events]);
 }
 
 export function editEvent(project, trackId, eventId, changes) {
   return withEvents(project, trackId, (events) => events.map((event) =>
-    event.id === eventId ? { ...event, ...changes, id: eventId } : event));
+    event.id === eventId ? { ...keepAsManual(event), ...changes, id: eventId } : event));
 }
 
 export function moveEvents(project, eventIds, delta) {
   return updateSelectedEvents(project, eventIds, (event) => ({
-    ...event, start_beat: Math.max(0, event.start_beat + delta),
+    ...keepAsManual(event), start_beat: Math.max(0, event.start_beat + delta),
   }));
 }
 

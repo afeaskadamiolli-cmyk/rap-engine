@@ -1,12 +1,13 @@
 import {
   BEATS_PER_BAR, addEvent, beatsToSeconds, createBlankProject, createProjectHistory,
-  editEvent, MAX_BPM, MIN_BPM, moveEvents, projectBeats, removeEvent, removeEvents, replaceFlowEvents,
+  editEvent, MAX_BARS, MAX_BPM, MIN_BPM, moveEvents, projectBeats, removeEvent, removeEvents, replaceFlowEvents,
   setBars, setBpm, setTrackAudio, validateProject,
 } from "./project.mjs";
 import { trackAudio, voices } from "./sounds.mjs";
 import { createTransport, playbackPlan } from "./transport.mjs";
 import { connectVoicePanel } from "./voice-panel.mjs";
-import { patternEvents, patternPresets } from "./patterns.mjs";
+import { connectPatternPanel } from "./pattern-panel.mjs";
+import { connectReferencePanel } from "./reference-panel.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -37,7 +38,9 @@ let playbackRequest = 0;
 let range = { start: 0, end: 16, loop: false };
 let cursor = 0;
 let cursorOverride = false;
-let refreshVoicePanel;
+let voicePanel;
+let referencePanel;
+let refreshPatternPanel;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -184,7 +187,8 @@ function refresh() {
   renderGrid();
   renderSummary();
   renderMixer();
-  refreshVoicePanel?.();
+  voicePanel?.refresh();
+  refreshPatternPanel?.();
 }
 
 function commit(update) {
@@ -221,6 +225,7 @@ function updateRangeAfterEdit(previous, current) {
 function updatePlayhead() {
   const beat = transport?.position() ?? cursor;
   const total = projectBeats(history.value);
+  referencePanel?.position(beatsToSeconds(beat, history.value.bpm));
   sequencer.style.setProperty("--playhead", (100 * beat / total) + "%");
   sequencer.style.setProperty("--range-start", (100 * range.start / total) + "%");
   sequencer.style.setProperty("--range-length", (100 * (range.end - range.start) / total) + "%");
@@ -289,7 +294,7 @@ async function play() {
     const from = transport.state === "paused" ? transport.position() : cursorOverride ? cursor : undefined;
     const outsideSelection = from !== undefined && (from < range.start || from >= range.end);
     const activeRange = outsideSelection ? { start: 0, end: projectBeats(history.value), loop: false } : range;
-    transport.play(history.value, activeRange, from);
+    transport.play(history.value, activeRange, from, referencePanel.playback());
     error.textContent = "";
   } catch (unavailable) {
     error.textContent = "试听启动失败。 " + unavailable.message;
@@ -613,7 +618,7 @@ function listenTapTempo() {
     panel.focus();
   });
   apply.addEventListener("click", () => {
-    if (measured !== undefined && commit((project) => setBpm(project, measured))) close();
+    if (measured !== undefined && commit((project) => fitReference(setBpm(project, measured)))) close();
   });
   panel.addEventListener("keydown", (interaction) => {
     if (interaction.key === "Escape") {
@@ -653,19 +658,8 @@ function listen() {
   $("pause").addEventListener("click", () => transport?.pause());
   $("stop").addEventListener("click", stopPlayback);
   for (const id of ["loop", "loop-start", "loop-end"]) $(id).addEventListener("change", changeRange);
-  bpm.addEventListener("change", () => commit((project) => setBpm(project, bpm.valueAsNumber)));
+  bpm.addEventListener("change", () => commit((project) => fitReference(setBpm(project, bpm.valueAsNumber))));
   bars.addEventListener("change", () => commit((project) => setBars(project, bars.valueAsNumber)));
-  $("apply-pattern").addEventListener("click", () => {
-    const trackId = $("pattern-track").value;
-    const pattern = patternPresets[trackId].find(({ id }) => id === $("pattern-preset").value);
-    commit((project) => {
-      const events = patternEvents(pattern, project.bars);
-      const tracks = project.tracks.some(({ id }) => id === trackId)
-        ? project.tracks.map((track) => track.id === trackId ? { ...track, events } : track)
-        : [...project.tracks, { id: trackId, instrument: trackId === "flow" ? "hi_hat" : "kick", events }];
-      return validateProject({ ...project, tracks });
-    });
-  });
   subdivisionInput.addEventListener("change", renderGrid);
   $("undo").addEventListener("click", () => travel("undo"));
   $("redo").addEventListener("click", () => travel("redo"));
@@ -679,6 +673,7 @@ function listen() {
     });
   }
   $("new-project").addEventListener("click", () => {
+    referencePanel.clear();
     selection.clear();
     cursorOverride = false;
     commit(createBlankProject);
@@ -691,6 +686,7 @@ function listen() {
     if (!file) return;
     try {
       const loaded = validateProject(JSON.parse(await file.text()));
+      referencePanel.clear();
       selection.clear();
       cursorOverride = false;
       commit(() => loaded);
@@ -732,6 +728,14 @@ function listen() {
   listenTapTempo();
 }
 
+function fitReference(project) {
+  const clip = referencePanel?.clip;
+  if (!clip) return project;
+  const seconds = (clip.length - clip.downbeat) / clip.buffer.sampleRate;
+  const bars = Math.min(MAX_BARS, Math.ceil(seconds * project.bpm / (60 * BEATS_PER_BAR) - 1e-9));
+  return bars > project.bars ? setBars(project, bars) : project;
+}
+
 try {
   let project;
   try {
@@ -747,8 +751,21 @@ try {
   }
   history = createProjectHistory(project);
   range.end = projectBeats(project);
-  refreshVoicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
-    commit((current) => replaceFlowEvents(current, events, bars)));
+  referencePanel = connectReferencePanel($, {
+    onChange(samplesChanged) {
+      if (samplesChanged) voicePanel.invalidateSong();
+      stopPlayback();
+      const current = history.value;
+      const expanded = fitReference(current);
+      if (expanded !== current) commit(() => expanded);
+      else voicePanel.refresh();
+    },
+    onGain(gain) { transport?.setReferenceGain(gain); },
+    onAnalyze(clip) { void voicePanel.analyzeSong(clip); },
+  });
+  voicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
+    commit((current) => replaceFlowEvents(current, events, bars)), referencePanel);
+  refreshPatternPanel = connectPatternPanel($, () => history.value, commit);
   listen();
   refresh();
   renderTransport();

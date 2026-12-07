@@ -18,6 +18,14 @@
         "properties": {
           "id": { "type": "string", "pattern": "\\S" },
           "instrument": { "enum": ["kick", "hi_hat", "snare"] },
+          "step_pattern": {
+            "description": "Zero-based sixteenth-note positions in one measure. A saved pattern fills newly added measures.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": { "type": "integer", "minimum": 0, "maximum": 15 }
+          },
           "audio": {
             "type": "object",
             "properties": {
@@ -36,7 +44,8 @@
                 "start_beat": { "type": "number", "minimum": 0 },
                 "duration_beats": { "type": "number", "exclusiveMinimum": 0 },
                 "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
-                "text": { "type": "string" }
+                "text": { "type": "string" },
+                "pattern_generated": { "const": true }
               }
             }
           }

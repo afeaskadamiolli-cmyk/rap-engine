@@ -25,9 +25,6 @@
             <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
             <button type="button" id="tap-tempo" aria-expanded="false" aria-controls="tap-tempo-mode">敲击测 BPM</button>
             <label class="tempo"><span>小节</span><input id="bars" type="number" min="1" max="600" step="1" value="4" required></label>
-            <label class="tempo"><span>步进轨道</span><select id="pattern-track"><option value="kick">Kick</option><option value="flow">Flow</option></select></label>
-            <select id="pattern-preset" aria-label="步进模板"><option value="quarter">每拍</option><option value="half">每半拍</option></select>
-            <button id="apply-pattern" type="button">填充模板</button>
             <span class="meter" aria-label="四四拍">4/4</span>
           </div>
         </div>
@@ -51,6 +48,44 @@
               <label class="range-label">终点（拍）<input id="loop-end" type="number" min="0.125" step="any" value="16"></label>
             </div>
           </div>
+          <section class="reference-panel" aria-labelledby="reference-title">
+            <div class="controls reference-header">
+              <h2 id="reference-title">原曲对照</h2>
+              <label for="voice-song">导入原曲</label>
+              <input id="voice-song" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm">
+              <output id="reference-status" aria-live="polite"></output>
+            </div>
+            <div id="reference-editor" hidden>
+              <div class="reference-caption">
+                <strong id="reference-name"></strong>
+                <output id="reference-duration"></output>
+                <span>拖动波形选段 · 绿线为首拍</span>
+              </div>
+              <div id="reference-waveform" class="reference-waveform">
+                <canvas id="reference-canvas" width="1200" height="104" role="img" aria-label="原曲振幅波形"></canvas>
+                <div class="reference-selection" aria-hidden="true"></div>
+                <div class="reference-downbeat-marker" aria-hidden="true"></div>
+                <div class="reference-playhead" aria-hidden="true"></div>
+              </div>
+              <div class="controls reference-controls">
+                <label class="range-label">选区起点（秒）<input id="reference-start" type="number" min="0" step="any"></label>
+                <label class="range-label">终点（秒）<input id="reference-end" type="number" min="0" step="any"></label>
+                <button id="reference-crop" type="button" disabled>保留选区</button>
+                <button id="reference-delete" type="button" disabled>删除选区</button>
+                <button id="reference-undo" type="button" disabled>撤销音频编辑</button>
+              </div>
+              <div class="controls reference-controls">
+                <label class="range-label">原曲中的第一拍（秒）<input id="reference-downbeat" type="number" min="0" step="any"></label>
+                <label class="snap">原曲音量<input id="reference-volume" type="range" min="0" max="100" value="65"></label>
+                <label class="snap"><input id="reference-mute" type="checkbox">静音原曲</label>
+                <fieldset id="reference-analysis">
+                  <button id="reference-analyze" type="button">分离人声</button>
+                  <a href="#voice-title">查看 Flow 预览</a>
+                </fieldset>
+                <button id="reference-clear" type="button">移除原曲</button>
+              </div>
+            </div>
+          </section>
           <div class="timeline-toolbar">
             <div class="controls">
               <h2>时间轴</h2>
@@ -77,6 +112,19 @@
           </footer>
         </div>
         <div class="editor-details">
+          <section class="detail-panel pattern-panel" aria-labelledby="pattern-title">
+            <h2 id="pattern-title">步进循环</h2>
+            <div class="controls">
+              <label for="pattern-track">轨道</label>
+              <select id="pattern-track"></select>
+              <button id="pattern-quarter" type="button">每拍</button>
+              <button id="pattern-half" type="button">每半拍</button>
+              <button id="apply-pattern" type="button">应用循环</button>
+              <button id="pattern-disable" type="button">停止续填</button>
+              <output id="pattern-status" aria-live="polite"></output>
+            </div>
+            <div id="pattern-steps" class="pattern-steps" role="group" aria-label="一小节步进"></div>
+          </section>
           <section class="detail-panel" aria-labelledby="event-title">
             <h2 id="event-title">事件</h2>
             <p id="selection-help" class="empty-selection">在时间轴选择一个事件。</p>
@@ -117,14 +165,9 @@
             </div>
             <p id="voice-status" class="empty-selection" role="status"></p>
             <audio id="voice-recorded-audio" controls preload="metadata" hidden aria-label="试听本次录音"></audio>
-            <div class="controls voice-controls">
-              <label for="voice-song">整曲转 Flow</label>
-              <input id="voice-song" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm">
-            </div>
             <div id="voice-stem-controls" class="voice-controls" hidden>
               <audio id="voice-stem" controls preload="metadata" aria-label="试听分离的人声"></audio>
-              <label class="range-label">截取起点（秒）<input id="voice-stem-start" type="number" step="any" min="0" value="0"></label>
-              <button id="voice-stem-position" type="button">取试听位置</button>
+              <button id="voice-stem-position" type="button">将试听位置设为首拍</button>
             </div>
             <div id="voice-preview" class="voice-preview" hidden></div>
           </section>

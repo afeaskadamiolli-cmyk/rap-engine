@@ -31,6 +31,9 @@ await withBrowser(async ({ evaluate }) => {
     "const input = document.querySelector('#voice-song'); input.files = transfer.files;" +
     "input.dispatchEvent(new Event('change'));" +
     "})()");
+  await poll(() => evaluate("!document.querySelector('#reference-editor').hidden"), "original song waveform");
+  assert.equal(await evaluate("document.querySelector('#voice-stem-controls').hidden"), true);
+  await evaluate("document.querySelector('#reference-analyze').click()");
   await poll(async () => {
     const feedback = await evaluate("document.querySelector('#voice-status').textContent");
     assert.doesNotMatch(feedback, /失败|不可用|无法/);
@@ -46,7 +49,9 @@ await withBrowser(async ({ evaluate }) => {
   assert.ok(matched.length >= 6, "separated vocal hits " + JSON.stringify(events.map(({ start_beat }) => start_beat)));
   assert.ok(events.some((event) => event.start_beat >= 16), "whole song extends past the original project");
   await evaluate("document.querySelector('#undo').click()");
-  assert.equal(await evaluate("JSON.parse(localStorage.getItem('rapengine.flow.project.v1')).bars"), 4);
+  const restored = await evaluate("JSON.parse(localStorage.getItem('rapengine.flow.project.v1'))");
+  assert.equal(restored.bars, 5);
+  assert.equal(restored.tracks.find(({ id }) => id === "flow").events.length, 17);
   console.log(JSON.stringify({ noiseResult, bars: project.bars, expectedHits: expected.length, matchedHits: matched.length,
     estimatedHits: events.length, lastBeat: events.at(-1).start_beat, undo: true }));
 });

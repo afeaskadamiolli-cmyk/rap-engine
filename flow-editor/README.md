@@ -18,7 +18,10 @@ npm start
 - 在「人声转 Flow」选择本地录音。按当前工程 BPM 识别起点，必要时填写录音中第一拍所在的秒数。先查看逐拍的八分、三连音、十六分和休止，再点「替换 Flow 轨事件」。原有 Flow 可通过一次撤销恢复。取消「对齐识别的细分」可保留检测到的起点时序。
 - 也可直接点击「开始录音」，允许麦克风后按工程 BPM 念出节奏，最后点击「停止并识别」。默认将第一声对到第一拍，可手动修改首拍位置。每次发声的起音决定事件位置，音量峰值决定相对力度，中间停顿会保留。可先试听原录音，确认后再生成轨道事件。
 - 麦克风录音先用 RNNoise 降噪，再按局部噪声水平筛选起音。录音和干声文件最长 3 分钟，文件最大 64 MiB。
-- 在「整曲转 Flow」选择带伴奏的歌曲。系统在本机用 SCNet 提取人声，可试听人声轨。设正确 BPM，在人声轨设置截取起点以对齐歌曲的第一拍，预览后应用。工程按音频长度扩展，最多 600 小节。歌曲最长 10 分钟，文件最大 64 MiB。变速歌曲和连读、叠唱可能需要手动校正。
+- 在「原曲对照」导入带伴奏的歌曲，先设好 BPM 和「原曲中的第一拍」。点时间轴的「播放」即可同时听原曲、Kick 和 Flow。播放、暂停、停止、标尺定位和选区循环使用同一时钟。原曲可单独调音量和静音，保持原速播放。工程按音频长度扩展，最多 600 小节。歌曲最长 10 分钟，文件最大 64 MiB。
+- 拖动原曲波形或输入秒数选区。「保留选区」裁掉选区以外的音频，「删除选区」会把两侧音频合拢。修改可用「撤销音频编辑」复原，源文件保留。原曲和裁剪后的片段只保留在当前页面，刷新或重新打开工程后须重新导入。
+- 波形准备好后可点「分离人声」，在「人声转 Flow」预览并应用结果。本机 SCNet 使用当前编辑后的音频做分离，也可单独试听分离的人声。变速歌曲和连读、叠唱可能需要手动校正。
+- 在「步进循环」选择 Kick、Flow 或 Snare，点「每拍」、「每半拍」，也可直接切换单小节的 16 个格子。点「应用循环」后，新增小节只在新小节续填。手调事件和已有小节的留白会保留。「停止续填」会保留已有事件。循环配置随 JSON 保存，分离后手动替换 Flow 事件时会停用 Flow 轨上的循环。
 
 录音和歌曲的 PCM 仅在浏览器与本机回环服务之间传输，处理过程使用内存。模型安装只下载权重并验证 SHA-256，默认保存在项目的 `private/flow-models`。已有离线权重时可执行 `npm run setup:voice-model -- <scnet.int8.onnx 的路径>`。SCNet 原作者确认源码和权重使用 MIT 许可。RNNoise 使用 BSD-3-Clause。[SCNet 权重说明](https://github.com/starrytong/SCNet/issues/35) · [SCNet ONNX 模型](https://huggingface.co/audiojs/scnet) · [RNNoise 源码](https://github.com/xiph/rnnoise)
 
@@ -26,6 +29,8 @@ npm start
 npm test
 npm run test:browser -- ../reports/flow/f2-editor.png
 npm run test:transport
+node test/browser-reference.mjs
+node test/browser-pattern.mjs
 npm run test:voice
 node test/browser-recording.mjs
 npm run test:voice-models -- ../private/flow-voice-check/f6-mix.wav

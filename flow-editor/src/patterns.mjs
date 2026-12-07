@@ -1,21 +1,46 @@
-import { BEATS_PER_BAR } from "./project.mjs";
+export const STEPS_PER_BEAT = 4;
 
-export const patternPresets = {
-  kick: [
-    { id: "quarter", label: "每拍 Kick", step: 1, duration: 0.25, velocity: 110 },
-    { id: "half", label: "每半拍 Kick", step: 0.5, duration: 0.2, velocity: 105 },
-  ],
-  flow: [
-    { id: "quarter", label: "每拍 Flow", step: 1, duration: 0.12, velocity: 100 },
-    { id: "half", label: "每半拍 Flow", step: 0.5, duration: 0.1, velocity: 95 },
-  ],
+const hitSettings = {
+  kick: { duration_beats: 0.25, velocity: 110 },
+  hi_hat: { duration_beats: 0.12, velocity: 100 },
+  snare: { duration_beats: 0.18, velocity: 106 },
 };
 
-export function patternEvents(pattern, bars, makeId = () => crypto.randomUUID()) {
-  if (!Number.isInteger(bars) || bars < 1 || bars > 600) throw new RangeError("小节数超出范围");
-  const events = [];
-  for (let beat = 0; beat < bars * BEATS_PER_BAR; beat += pattern.step) {
-    events.push({ id: makeId(), start_beat: beat, duration_beats: pattern.duration, velocity: pattern.velocity });
+function positionOnGrid(beat) {
+  const step = Math.round(beat * STEPS_PER_BEAT);
+  return Math.abs(step / STEPS_PER_BEAT - beat) < 1e-9 ? step : undefined;
+}
+
+export function keepAsManual(event) {
+  if (!event.pattern_generated) return event;
+  const { pattern_generated, ...manual } = event;
+  return manual;
+}
+
+export function fillPattern(track, beatsPerBar, firstBar, endBar, steps, replaceGenerated = false) {
+  const occupied = new Set();
+  const generated = new Map();
+  const events = track.events.filter((event) => {
+    const position = positionOnGrid(event.start_beat);
+    if (replaceGenerated && event.pattern_generated) {
+      generated.set(position, event);
+      return false;
+    }
+    occupied.add(position);
+    return true;
+  });
+  const stepsPerBar = beatsPerBar * STEPS_PER_BEAT;
+  for (let bar = firstBar; bar < endBar; bar += 1) {
+    for (const step of steps) {
+      const position = bar * stepsPerBar + step;
+      if (occupied.has(position)) continue;
+      events.push(generated.get(position) ?? {
+        id: crypto.randomUUID(),
+        start_beat: position / STEPS_PER_BEAT,
+        ...hitSettings[track.instrument],
+        pattern_generated: true,
+      });
+    }
   }
-  return events;
+  return events.sort((first, second) => first.start_beat - second.start_beat);
 }
