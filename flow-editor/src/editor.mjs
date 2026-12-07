@@ -735,8 +735,8 @@ try {
   }
   history = createProjectHistory(project);
   range.end = projectBeats(project);
-  refreshVoicePanel = connectVoicePanel($, () => history.value, (events) =>
-    commit((current) => replaceFlowEvents(current, events)));
+  refreshVoicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
+    commit((current) => replaceFlowEvents(current, events, bars)));
   listen();
   refresh();
   renderTransport();

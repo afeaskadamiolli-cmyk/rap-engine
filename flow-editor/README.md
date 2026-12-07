@@ -3,19 +3,24 @@
 要求 Node.js 22 或更新版本，以及支持 ES modules 的浏览器。进入本目录运行以下命令。
 
 ```powershell
+npm ci
+npm run setup:voice-model
 npm start
 ```
 
 浏览器启动后显示四小节示例。[打开 Flow Editor](http://127.0.0.1:4174)
 
-- 左键点击空网格添加事件，点击已有事件选中。右键点击事件可删除。左键拖动事件移动，拖动右缘调整时长。事件可撤销，也可通过键盘 Delete 删除。
-- 点击「吸附」可切换吸附。切换 1/8、1/16、1/32 和三连音网格会保留已有事件位置。工程支持 1–16 小节与 40–240 BPM。
+- 左键点击空网格添加事件。右键单击删除，右键拖动框选。左键拖动选中的一组事件可一起移动，按 Delete 或点击「删除选中」批量删除。单个事件可拖右缘改变时长。
+- 点击「吸附」可切换吸附。切换 1/8、1/16、1/32 和三连音网格会保留已有事件位置。工程支持 1–600 小节与 40–240 BPM。在「敲击测 BPM」面板按空格，确认后应用测得的速度。
 - 每次编辑自动保存至当前浏览器。可撤销和重做最近 50 步。点击「导出 JSON」可保存工程文件，点击「导入 JSON」可打开文件。[编辑示例](examples/editing-demo.json)
-- 点击「播放」试听 Kick 和 Hi-hat，设置起止拍并勾选「循环」可重复试听选区。暂停后点击「播放」可从暂停处继续，停止时指针回到选区起点。
+- 点击或拖动时间标尺定位，播放中松开鼠标即从新位置继续。设置起止拍并勾选「循环」可重复试听选区。
 - 在「试听音轨」单独调节音量、静音和音色。修改工程后，下一次播放使用更新后的事件与配置。Hi-hat 表达事件起点，事件时长用来记录 Flow。
 - 在「人声转 Flow」选择本地录音。按当前工程 BPM 识别起点，必要时填写录音中第一拍所在的秒数。先查看逐拍的八分、三连音、十六分和休止，再点「替换 Flow 轨事件」。原有 Flow 可通过一次撤销恢复。取消「对齐识别的细分」可保留检测到的起点时序。
 - 也可直接点击「开始录音」，允许麦克风后按工程 BPM 念出节奏，最后点击「停止并识别」。默认将第一声对到第一拍，可手动修改首拍位置。每次发声的起音决定事件位置，音量峰值决定相对力度，中间停顿会保留。可先试听原录音，确认后再生成轨道事件。
-- 人声分析在浏览器内进行。录音支持浏览器可解码的音频，单个文件最长 3 分钟，最大 64 MiB。识别基于发声和重音的变化，适合节拍稳定、清晰的干声。实际说唱中的连读、弱音、噪声或伴奏可能导致漏检或误检，写入后可试听和手动修正。
+- 麦克风录音先用 RNNoise 降噪，再按局部噪声水平筛选起音。录音和干声文件最长 3 分钟，文件最大 64 MiB。
+- 在「整曲转 Flow」选择带伴奏的歌曲。系统在本机用 SCNet 提取人声，可试听人声轨。设正确 BPM，在人声轨设置截取起点以对齐歌曲的第一拍，预览后应用。工程按音频长度扩展，最多 600 小节。歌曲最长 10 分钟，文件最大 64 MiB。变速歌曲和连读、叠唱可能需要手动校正。
+
+录音和歌曲的 PCM 仅在浏览器与本机回环服务之间传输，处理过程使用内存。模型安装只下载权重并验证 SHA-256，默认保存在项目的 `private/flow-models`。已有离线权重时可执行 `npm run setup:voice-model -- <scnet.int8.onnx 的路径>`。SCNet 原作者确认源码和权重使用 MIT 许可。RNNoise 使用 BSD-3-Clause。[SCNet 权重说明](https://github.com/starrytong/SCNet/issues/35) · [SCNet ONNX 模型](https://huggingface.co/audiojs/scnet) · [RNNoise 源码](https://github.com/xiph/rnnoise)
 
 ```powershell
 npm test
@@ -23,6 +28,7 @@ npm run test:browser -- ../reports/flow/f2-editor.png
 npm run test:transport
 npm run test:voice
 node test/browser-recording.mjs
+npm run test:voice-models -- ../private/flow-voice-check/f6-mix.wav
 npm run test:audio -- ../reports/flow
 npm run test:audio -- ../reports/flow --long
 ```

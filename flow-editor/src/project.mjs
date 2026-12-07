@@ -3,7 +3,7 @@ import { trackAudio, voices } from "./sounds.mjs";
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 40;
 export const MAX_BPM = 240;
-export const MAX_BARS = 16;
+export const MAX_BARS = 600;
 
 const instruments = new Set(["kick", "hi_hat", "snare"]);
 const beatTolerance = 1e-9;
@@ -50,7 +50,7 @@ export function validateProject(project) {
     throw new RangeError("工程拍号必须为 4/4");
   }
   if (!Number.isInteger(project.bars) || !validNumber(project.bars, 1, MAX_BARS)) {
-    throw new RangeError("小节数必须为 1 至 16 的整数");
+    throw new RangeError("小节数必须为 1 至 600 的整数");
   }
   if (!Array.isArray(project.tracks) || project.tracks.length === 0) {
     throw new TypeError("工程必须包含轨道");
@@ -127,7 +127,8 @@ export function addEvent(project, trackId, event) {
   return withEvents(project, trackId, (events) => [...events, event]);
 }
 
-export function replaceFlowEvents(project, events) {
+export function replaceFlowEvents(project, events, bars = project.bars) {
+  project = { ...project, bars };
   if (project.tracks.some((track) => track.id === "flow")) {
     return withEvents(project, "flow", () => [...events]);
   }
