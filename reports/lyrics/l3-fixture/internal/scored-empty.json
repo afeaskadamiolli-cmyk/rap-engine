@@ -1,0 +1,229 @@
+{
+  "run_id": "ded65c1d-3237-4138-ace7-21f1ab8216c5",
+  "execution": "fixture",
+  "split": "development",
+  "cases": 30,
+  "pairable_cases": 30,
+  "unpairable_cases": 0,
+  "metrics": {
+    "E0": {
+      "forced_rhyme": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "obvious_ai": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "usable_candidate": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "rhyme_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "structure": {
+        "numerator": 30,
+        "denominator": 30,
+        "ratio": 1.0
+      },
+      "line": {
+        "numerator": 60,
+        "denominator": 60,
+        "ratio": 1.0
+      },
+      "syllable_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "reproductions": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "suspected_by_overlap_check": 0
+      },
+      "aesthetic_score": {
+        "sum_100pt": 0,
+        "denominator": 0,
+        "mean_100pt": null
+      },
+      "wins_against_E1": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "unrated": 30
+      }
+    },
+    "E1": {
+      "forced_rhyme": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "obvious_ai": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "usable_candidate": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "rhyme_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "structure": {
+        "numerator": 30,
+        "denominator": 30,
+        "ratio": 1.0
+      },
+      "line": {
+        "numerator": 60,
+        "denominator": 60,
+        "ratio": 1.0
+      },
+      "syllable_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "reproductions": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "suspected_by_overlap_check": 0
+      },
+      "aesthetic_score": {
+        "sum_100pt": 0,
+        "denominator": 0,
+        "mean_100pt": null
+      }
+    },
+    "E3": {
+      "forced_rhyme": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "obvious_ai": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "usable_candidate": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "rhyme_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "structure": {
+        "numerator": 30,
+        "denominator": 30,
+        "ratio": 1.0
+      },
+      "line": {
+        "numerator": 60,
+        "denominator": 60,
+        "ratio": 1.0
+      },
+      "syllable_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "reproductions": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "suspected_by_overlap_check": 0
+      },
+      "aesthetic_score": {
+        "sum_100pt": 0,
+        "denominator": 0,
+        "mean_100pt": null
+      },
+      "wins_against_E1": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "unrated": 30
+      }
+    },
+    "E4": {
+      "forced_rhyme": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "obvious_ai": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "usable_candidate": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "rhyme_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "structure": {
+        "numerator": 30,
+        "denominator": 30,
+        "ratio": 1.0
+      },
+      "line": {
+        "numerator": 60,
+        "denominator": 60,
+        "ratio": 1.0
+      },
+      "syllable_targets": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "reproductions": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "suspected_by_overlap_check": 0
+      },
+      "aesthetic_score": {
+        "sum_100pt": 0,
+        "denominator": 0,
+        "mean_100pt": null
+      },
+      "wins_against_E1": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null,
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "unrated": 30
+      }
+    }
+  }
+}

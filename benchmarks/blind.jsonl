@@ -1,0 +1,20 @@
+{"id":"r07","task":{"kind":"rhyme","context":"电动车防盗铃响整晚，楼上楼下都以为是别人家的。","theme":"街坊默契","attitude":"烦而好笑","rhyme":"ang","candidates":5,"constraints":"候选词组应适合邻里口吻"},"review_focus":"是否靠生活细节制造幽默"}
+{"id":"r08","task":{"kind":"rhyme","context":"给妹妹补拍二十年前一家人的合影，找回来的只是一张凳子。","theme":"补拍","attitude":"克制","rhyme":"en","candidates":5,"constraints":"每组词能共享尾韵并能搭同场景"},"review_focus":"措辞能否体现缺位"}
+{"id":"r09","task":{"kind":"rhyme","context":"自助洗衣还剩五分钟，我翻遍口袋找一枚旧游戏币。","theme":"小额的盼头","attitude":"发怔","rhyme":"uan","candidates":5,"constraints":"短语优先，少用抽象抒情词"},"review_focus":"能否将游戏币和时间一起写进去"}
+{"id":"r10","task":{"kind":"rhyme","context":"去旧同事的新店帮忙试灯，关上灯才看见玻璃里自己的样子。","theme":"久别后碰面","attitude":"不自在","rhyme":"uei","candidates":5,"constraints":"允许常见近似韵并在备注里指出"},"review_focus":"能否提供适合口吻与场面的近韵"}
+{"id":"i07","task":{"kind":"ideas","context":"奶奶不会读新拼音路牌，照着公交报站录了一遍路名。","theme":"找回去的路","attitude":"认真","rhyme":"","candidates":5,"constraints":"至少一个候选围绕声音"},"review_focus":"有无可以反复出现的听觉素材"}
+{"id":"i08","task":{"kind":"ideas","context":"合租最后一天把坏洗衣机留给房东，冻住的馄饨各带一半。","theme":"结束合租","attitude":"温柔里带刺","rhyme":"","candidates":5,"constraints":"勿上纲为友谊定义"},"review_focus":"是否能表达个人关系的复杂性"}
+{"id":"i09","task":{"kind":"ideas","context":"小区围栏撤了，第一天群里投票要不要加一扇新门。","theme":"松绑之后","attitude":"想笑","rhyme":"","candidates":5,"constraints":"每组构思需能引出不同下一句"},"review_focus":"有无社会观察且避免标语"}
+{"id":"i10","task":{"kind":"ideas","context":"有人在无线耳机充电盒里存了一粒从老屋带走的墙灰。","theme":"可携带的老家","attitude":"平静","rhyme":"","candidates":5,"constraints":"联想里要有动作与后果"},"review_focus":"动作能否自然连接电子设备与老屋"}
+{"id":"f07","task":{"kind":"fill","context":"手机装进柜台角落的信封，我〔空〕，终于听见饮料柜在响。","theme":"关机","attitude":"想放空","rhyme":"","candidates":5,"constraints":"补的内容要解释声音变化"},"review_focus":"动作是否利于理解后果"}
+{"id":"f08","task":{"kind":"fill","context":"抹布擦掉便签上的字，墨水〔空〕，像那天谁也没说透。","theme":"散伙","attitude":"克制","rhyme":"an","candidates":5,"constraints":"补词保留墨水做主语"},"review_focus":"能否保留可见的物理变化"}
+{"id":"f09","task":{"kind":"fill","context":"闹钟留给下一个租客，我〔空〕才出门。","theme":"退租","attitude":"疲惫","rhyme":"","candidates":5,"constraints":"填入短时间结构并可一口念完","syllables":5},"review_focus":"语法和发声负担是否合适"}
+{"id":"f10","task":{"kind":"fill","context":"门脸换了招牌，剪头那把旧推子还〔空〕。","theme":"旧手艺","attitude":"挑剔","rhyme":"ai","candidates":5,"constraints":"填一个具体状态"},"review_focus":"韵脚贴合口语而非倒装"}
+{"id":"c07","task":{"kind":"continue","context":"长椅上隔夜的传单被雨洗掉一层，\n今天你的名字还在最上头。","theme":"旧演出","attitude":"不舍","rhyme":"ou","candidates":5,"constraints":"以现实时点写四句","lines":4},"review_focus":"有无在旧演出素材之外新增动作"}
+{"id":"c08","task":{"kind":"continue","context":"老爷子站在摊前看新版地图，\n看完还是往折痕最多的地方摸。","theme":"错位","attitude":"耐心","rhyme":"","candidates":5,"constraints":"续写保持他与我两种视角","lines":6},"review_focus":"两种视角能否听出来"}
+{"id":"c09","task":{"kind":"continue","context":"上个月的合照还没取，\n照相馆说货架要撤了。","theme":"留下来的实物","attitude":"轻一点","rhyme":"","candidates":5,"constraints":"用日常说法，尽量短行","lines":4},"review_focus":"对白和动作能否无缝接续"}
+{"id":"c10","task":{"kind":"continue","context":"窗户往外开是条巷，\n打开头顶另一个人做着饭。","theme":"狭窄住所","attitude":"不服输","rhyme":"an","candidates":5,"constraints":"四句每句收在相近韵尾","lines":4},"review_focus":"空间描写是否维持一致"}
+{"id":"v07","task":{"kind":"verse","context":"雾里共享单车的铃被掰走了，还能从把手孔看见一点街灯。","theme":"维修后重来","attitude":"倔","rhyme":"ang","candidates":5,"constraints":"前四行连押，余下自由","lines":8},"review_focus":"能否让韵脚和视角移动共同发生"}
+{"id":"v08","task":{"kind":"verse","context":"我把房子卖出前留了块掉漆的门框，指甲里的蓝漆一星期没掉。","theme":"离开旧居","attitude":"清醒","rhyme":"","candidates":5,"constraints":"用一个物件串起两段时间","lines":12},"review_focus":"描写是否具体并自然切时"}
+{"id":"v09","task":{"kind":"verse","context":"排队买半价宵夜，收摊的老板让先来的给后来的递一次零钱。","theme":"陌生人相帮","attitude":"冷静里有热乎气","rhyme":"","candidates":5,"constraints":"十二行，用现实细节体现变化","lines":12},"review_focus":"十二行是否有合理节奏"}
+{"id":"v10","task":{"kind":"verse","context":"沿途三次有人指错桥，但他们都把水递给我才走。","theme":"半路上的人","attitude":"坦然","rhyme":"ei","candidates":5,"constraints":"共 16 行，至少两处对话，不用旁白解释主旨","lines":16},"review_focus":"是否用人物动作消化篇幅"}

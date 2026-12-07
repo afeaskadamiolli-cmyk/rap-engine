@@ -1,0 +1,209 @@
+[
+  {
+    "source": {
+      "song_id": "c9517336004c532aaa16ebf2",
+      "artist": "午夜试笔",
+      "title": "楼上的水盆",
+      "source_url": "https://lyrics-fixture.invalid/l2-upstairs",
+      "rights_evidence": "仓库自编导入演练用例，可存储及用于本地检索测试。",
+      "material_kind": "synthetic",
+      "allowed_uses": [
+        "local_retrieval",
+        "store"
+      ]
+    },
+    "score": 2.0,
+    "match": {
+      "keywords": [],
+      "semantics": [],
+      "rhyme": "single",
+      "ending": [
+        "iou"
+      ]
+    },
+    "features": [
+      {
+        "kind": "concept",
+        "value": "听觉",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "夜班",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "居住",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "记忆",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "雨水",
+        "confidence": 0.7
+      },
+      {
+        "kind": "vocabulary",
+        "value": "凌晨",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "响",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "屋漏",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "旧",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "楼上",
+        "confidence": 0.9
+      },
+      {
+        "kind": "image",
+        "value": "钥匙",
+        "confidence": 0.85
+      },
+      {
+        "kind": "image",
+        "value": "铁门",
+        "confidence": 0.85
+      },
+      {
+        "kind": "image",
+        "value": "水盆",
+        "confidence": 0.85
+      },
+      {
+        "kind": "technique",
+        "value": "物件铺陈",
+        "confidence": 0.6
+      }
+    ],
+    "rhyme_coverage": {
+      "recognized": 3,
+      "total": 3
+    },
+    "analyzer": "raplyrics-features-v1:built-in-common-codas"
+  },
+  {
+    "source": {
+      "song_id": "92e63dd7dc905b0616a49e49",
+      "artist": "午夜试笔",
+      "title": "雨里接单",
+      "source_url": "https://lyrics-fixture.invalid/l2-wetshift",
+      "rights_evidence": "仓库自编导入演练用例，可存储及用于本地检索测试。",
+      "material_kind": "synthetic",
+      "allowed_uses": [
+        "local_retrieval",
+        "store"
+      ]
+    },
+    "score": 1.0,
+    "match": {
+      "keywords": [],
+      "semantics": [],
+      "rhyme": "near",
+      "ending": [
+        "uei",
+        "e",
+        "ou"
+      ]
+    },
+    "features": [
+      {
+        "kind": "concept",
+        "value": "劳动",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "夜班",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "通勤",
+        "confidence": 0.7
+      },
+      {
+        "kind": "vocabulary",
+        "value": "下夜",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "手套",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "接单",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "车头",
+        "confidence": 0.9
+      },
+      {
+        "kind": "slang",
+        "value": "接单",
+        "confidence": 0.9
+      },
+      {
+        "kind": "slang",
+        "value": "下夜",
+        "confidence": 0.9
+      },
+      {
+        "kind": "image",
+        "value": "手套",
+        "confidence": 0.85
+      },
+      {
+        "kind": "image",
+        "value": "车头",
+        "confidence": 0.85
+      },
+      {
+        "kind": "technique",
+        "value": "重复句",
+        "confidence": 1.0
+      },
+      {
+        "kind": "technique",
+        "value": "问句",
+        "confidence": 0.95
+      },
+      {
+        "kind": "technique",
+        "value": "首尾回环",
+        "confidence": 0.95
+      },
+      {
+        "kind": "technique",
+        "value": "物件铺陈",
+        "confidence": 0.6
+      }
+    ],
+    "rhyme_coverage": {
+      "recognized": 2,
+      "total": 3
+    },
+    "analyzer": "raplyrics-features-v1:built-in-common-codas"
+  }
+]

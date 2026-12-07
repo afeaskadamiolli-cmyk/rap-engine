@@ -1,0 +1,12 @@
+{
+  "artists": ["午夜试笔"],
+  "grants": [
+    {
+      "origin": "https://lyrics-fixture.invalid",
+      "artist": "午夜试笔",
+      "evidence": "仓库自编导入演练用例，可存储及用于本地检索测试。",
+      "material_kind": "synthetic",
+      "allowed_uses": ["store", "local_retrieval"]
+    }
+  ]
+}

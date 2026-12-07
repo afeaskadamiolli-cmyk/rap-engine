@@ -1,0 +1,33 @@
+{
+  "provider": "mock",
+  "model": "offline-fixture-v1",
+  "seed": 41,
+  "splits": {
+    "development": {
+      "cases": 30,
+      "tasks": {
+        "rhyme": 6,
+        "ideas": 6,
+        "fill": 6,
+        "continue": 6,
+        "verse": 6
+      },
+      "status": {
+        "ok": 30
+      }
+    },
+    "blind": {
+      "cases": 20,
+      "tasks": {
+        "rhyme": 4,
+        "ideas": 4,
+        "fill": 4,
+        "continue": 4,
+        "verse": 4
+      },
+      "status": {
+        "ok": 20
+      }
+    }
+  }
+}

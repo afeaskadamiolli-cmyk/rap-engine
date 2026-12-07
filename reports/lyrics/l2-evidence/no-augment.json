@@ -1,0 +1,75 @@
+{
+  "task": {
+    "kind": "ideas",
+    "context": "凌晨下夜和老板说什么",
+    "theme": "干活",
+    "attitude": "嘴硬",
+    "rhyme": "ou",
+    "syllables": 8,
+    "lines": null,
+    "candidates": 2,
+    "constraints": ""
+  },
+  "provider": "mock",
+  "requested_model": "offline-fixture-v1",
+  "params": {},
+  "prompt": [
+    {
+      "role": "system",
+      "content": "你是中文说唱的创作助手，提供原创写作素材。输出 JSON 对象 {\"candidates\":[{\"text\":\"候选\",\"note\":\"简短备注\"}]}。text 和 note 都是字符串，多行用 JSON 换行表示。"
+    },
+    {
+      "role": "user",
+      "content": "提供可继续写的创意联想。使用具体动作、物件或场景建立意外联系，每个候选只展开一个点。\n创作语境：凌晨下夜和老板说什么\n主题：干活\n态度：嘴硬\n目标韵脚：ou\n每行目标音节数：8\n提供 2 组互不重复的候选。"
+    }
+  ],
+  "started_at": "2026-12-06T13:48:49+00:00",
+  "latency_ms": 3.81,
+  "cost_usd": 0,
+  "augmentation": {
+    "enabled": false,
+    "features": [],
+    "used_in_prompt": false
+  },
+  "status": "ok",
+  "served_model": "offline-fixture-v1",
+  "raw_response": "{\"candidates\": [{\"text\": \"〔演练 ideas 1.1〕\", \"note\": \"接口演练\"}, {\"text\": \"〔演练 ideas 2.1〕\", \"note\": \"接口演练\"}]}",
+  "raw_text": "{\"candidates\": [{\"text\": \"〔演练 ideas 1.1〕\", \"note\": \"接口演练\"}, {\"text\": \"〔演练 ideas 2.1〕\", \"note\": \"接口演练\"}]}",
+  "finish_reason": "fixture",
+  "usage": null,
+  "candidates": [
+    {
+      "text": "〔演练 ideas 1.1〕",
+      "note": "接口演练",
+      "assessment": {
+        "rhyme": {
+          "target": [
+            "ou"
+          ],
+          "matches": [
+            null
+          ]
+        },
+        "overlaps": [],
+        "review_required": false
+      }
+    },
+    {
+      "text": "〔演练 ideas 2.1〕",
+      "note": "接口演练",
+      "assessment": {
+        "rhyme": {
+          "target": [
+            "ou"
+          ],
+          "matches": [
+            null
+          ]
+        },
+        "overlaps": [],
+        "review_required": false
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "source": {
+      "song_id": "c9517336004c532aaa16ebf2",
+      "artist": "午夜试笔",
+      "title": "楼上的水盆",
+      "source_url": "https://lyrics-fixture.invalid/l2-upstairs",
+      "rights_evidence": "仓库自编导入演练用例，可存储及用于本地检索测试。",
+      "material_kind": "synthetic",
+      "allowed_uses": [
+        "local_retrieval",
+        "store"
+      ]
+    },
+    "score": 1.0,
+    "match": {
+      "keywords": [],
+      "semantics": [
+        "雨水"
+      ],
+      "rhyme": null,
+      "ending": null
+    },
+    "features": [
+      {
+        "kind": "concept",
+        "value": "听觉",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "夜班",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "居住",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "记忆",
+        "confidence": 0.7
+      },
+      {
+        "kind": "concept",
+        "value": "雨水",
+        "confidence": 0.7
+      },
+      {
+        "kind": "vocabulary",
+        "value": "凌晨",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "响",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "屋漏",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "旧",
+        "confidence": 0.9
+      },
+      {
+        "kind": "vocabulary",
+        "value": "楼上",
+        "confidence": 0.9
+      },
+      {
+        "kind": "image",
+        "value": "钥匙",
+        "confidence": 0.85
+      },
+      {
+        "kind": "image",
+        "value": "铁门",
+        "confidence": 0.85
+      },
+      {
+        "kind": "image",
+        "value": "水盆",
+        "confidence": 0.85
+      },
+      {
+        "kind": "technique",
+        "value": "物件铺陈",
+        "confidence": 0.6
+      }
+    ],
+    "rhyme_coverage": {
+      "recognized": 3,
+      "total": 3
+    },
+    "analyzer": "raplyrics-features-v1:built-in-common-codas"
+  }
+]
