@@ -72,3 +72,21 @@ test("keeps a sustained vowel as one onset and ignores low residual noise", () =
   const noise = Float32Array.from({ length: rate / 2 }, (_, i) => 0.001 * Math.sin(i * 1.27) + 0.0003 * Math.sin(i * 0.13));
   assert.deepEqual(detectRapAttacks(makeAudio(noise)), []);
 });
+
+test("uses a single Hi-hat onset for a sibilant and the vowel that follows", () => {
+  const onset = 0.2;
+  const vowelDelay = 0.055;
+  const samples = Float32Array.from({ length: rate }, (_, frame) => {
+    const time = frame / rate - onset;
+    const vowelTime = time - vowelDelay;
+    const hissEnvelope = Math.max(0, Math.min(1, time / 0.004, (vowelDelay + 0.012 - time) / 0.018));
+    const vowelEnvelope = Math.max(0, Math.min(1, vowelTime / 0.011, (0.2 - vowelTime) / 0.02));
+    const hiss = 0.035 * Math.sin(2 * Math.PI * 3200 * time) * hissEnvelope;
+    const vowel = (0.13 * Math.sin(2 * Math.PI * 170 * time) + 0.05 * Math.sin(2 * Math.PI * 510 * time)) * vowelEnvelope;
+    return hiss + vowel;
+  });
+  const attacks = detectRapAttacks(makeAudio(samples));
+  assert.equal(attacks.length, 1);
+  assert.ok(Math.abs(attacks[0].time - onset) < 0.015);
+  assert.ok(attacks[0].peak > 0.05, "the detected syllable retains the vowel's strength");
+});

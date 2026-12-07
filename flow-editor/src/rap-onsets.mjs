@@ -97,7 +97,15 @@ export function detectRapAttacks(buffer) {
   const onsets = [];
   const historyFrames = Math.ceil(0.12 / step);
   const spacing = Math.ceil(minSpacingSeconds / step);
+  const articulationFrames = Math.ceil(0.075 / step);
+  const voice = new Float32Array(energy.length);
+  for (let frame = 0; frame < voice.length; frame += 1) {
+    const offset = frame * bandCount;
+    voice[frame] = Math.hypot(spectrum[offset], spectrum[offset + 1], spectrum[offset + 2]);
+  }
   let lastFrame = -spacing;
+  let consonantFrame = -Infinity;
+  let vowelFrame = -Infinity;
   for (let frame = 0; frame < raw.length; frame += 1) {
     const score = raw[frame];
     if (score < 0.07 || score <= (raw[frame - 1] ?? 0) || score < (raw[frame + 1] ?? 0)) continue;
@@ -121,10 +129,42 @@ export function detectRapAttacks(buffer) {
       consonantRise = Math.max(consonantRise, spectrum[current + band] - spectrum[before + band]);
     }
     const priorEnergy = energy[frame - 2] ?? 0;
-    if (score < 0.29 && consonantRise < priorEnergy * 0.095) continue;
+    const priorVoice = voice[frame - 2] ?? 0;
+    const nextVoice = voice[frame + 2] ?? 0;
+    const nextEnergy = energy[frame + 2] ?? 0;
+    const currentVoice = voice[frame];
+    const voicedRise = nextVoice > Math.max(priorVoice * 1.35, gate * 1.5) &&
+      (voice[frame + 4] ?? 0) > Math.max(priorVoice * 1.4, gate * 1.5);
+    const voicedDip = nextVoice < priorVoice * 0.6 && nextVoice < nextEnergy * 0.75;
+    const fallingVoice = currentVoice < priorVoice * 0.65 && currentVoice < energy[frame] * 0.8;
+    const consonant = (currentVoice < energy[frame] * 0.65 || voicedDip || fallingVoice) &&
+      consonantRise > gate * 0.3;
+    if (score < 0.29 && consonantRise < priorEnergy * 0.095 && !voicedRise) continue;
+    const distance = frame - lastFrame;
+    // Frication and the following vowel are two changes within one syllable.
+    const vowelEntry = voicedRise || currentVoice > Math.max(priorVoice * 2, gate * 0.75);
+    const stillUnvoiced = currentVoice < energy[frame] * 0.65;
+    const joiningVowel = frame - consonantFrame <= articulationFrames &&
+      (consonant || stillUnvoiced || vowelEntry);
+    const vowelSwell = frame - vowelFrame < spacing && !consonant && score < 0.32 &&
+      consonantRise < priorVoice * 0.1;
+    if (joiningVowel || vowelSwell) {
+      onsets.at(-1).peak = Math.max(onsets.at(-1).peak, peak);
+      if (joiningVowel && vowelEntry && !consonant && !stillUnvoiced) {
+        consonantFrame = -Infinity;
+        vowelFrame = frame;
+      }
+      continue;
+    }
+    const steadyVoice = voice[frame] >= priorVoice * 0.9 && voice[frame] <= priorVoice * 1.2;
+    const lingeringConsonant = Math.hypot(spectrum[before + 3], spectrum[before + 4], spectrum[before + 5]) > priorVoice * 0.35;
+    if (distance <= articulationFrames * 1.5 && !consonant && !voicedRise && steadyVoice && score < 0.17 &&
+      (consonantRise < priorVoice * 0.145 || lingeringConsonant)) continue;
     const time = Math.max(0, frame - 1) * step;
     onsets.push({ time, peak });
     lastFrame = frame;
+    consonantFrame = consonant ? frame : -Infinity;
+    vowelFrame = -Infinity;
   }
   return onsets;
 }
