@@ -261,13 +261,17 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   });
   element("reference-clear").addEventListener("click", clear);
   const analyze = element("reference-analyze");
-  analyze.addEventListener("click", () => onAnalyze(clip));
+  const model = element("reference-model");
+  analyze.addEventListener("click", () => onAnalyze(clip, model.value, model.selectedOptions[0].textContent));
   element("reference-detect-downbeat").addEventListener("click", suggestDownbeat);
 
   return {
     clear, setDownbeat, get clip() { return clip; },
     playback() { return clip ? { clip, gain: gain() } : undefined; },
-    analyzing(active) { analyze.disabled = active; },
+    analyzing(active) {
+      analyze.disabled = active;
+      model.disabled = active;
+    },
     position(second) {
       if (!clip) return;
       const time = Math.min(clipDuration(clip), clip.downbeat / clip.buffer.sampleRate + second);

@@ -4,6 +4,7 @@ import { withBrowser, poll } from "./browser.mjs";
 
 if (!process.argv[2]) throw new Error("请传入 10 秒的人声和伴奏测试 WAV 的路径。");
 const wav = await readFile(process.argv[2]);
+const model = process.argv[3] ?? "scnet-large";
 const starts = [0.5, 1, 1.5, 2, 4, 4.5, 8.5, 9];
 
 let noiseState = 7;
@@ -53,10 +54,15 @@ await withBrowser(async ({ evaluate, send }) => {
     "})()");
   await poll(() => evaluate("!document.querySelector('#reference-editor').hidden"), "original song waveform");
   assert.equal(await evaluate("document.querySelector('#voice-stem-controls').hidden"), true);
+  if (process.argv[3]) {
+    await evaluate("document.querySelector('#reference-model').value = " + JSON.stringify(model));
+  } else {
+    assert.equal(await evaluate("document.querySelector('#reference-model').value"), model);
+  }
   await evaluate("document.querySelector('#reference-analyze').click()");
   await poll(async () => {
     const feedback = await evaluate("document.querySelector('#voice-status').textContent");
-    assert.doesNotMatch(feedback, /失败|不可用|无法/);
+    if (await evaluate("document.querySelector('#voice-status').dataset.error === 'true'")) throw new Error(feedback);
     return evaluate("!document.querySelector('#voice-apply').disabled");
   }, "SCNet song analysis", 45_000);
   assert.equal(await evaluate("document.querySelector('#voice-stem-controls').hidden"), false);
@@ -80,7 +86,7 @@ await withBrowser(async ({ evaluate, send }) => {
   const restored = await evaluate("JSON.parse(localStorage.getItem('rapengine.flow.project.v1'))");
   assert.equal(restored.bars, 5);
   assert.equal(restored.tracks.find(({ id }) => id === "flow").events.length, 17);
-  console.log(JSON.stringify({ noiseResult, bars: project.bars, expectedHits: starts.length, matchedHits: events.length,
+  console.log(JSON.stringify({ model, noiseResult, bars: project.bars, expectedHits: starts.length, matchedHits: events.length,
     previewHits, scheduledHiHats: events.length, maxOnsetErrorMs: Math.max(...errors) * 1000,
     lastBeat: events.at(-1).start_beat, undo: true }));
 });

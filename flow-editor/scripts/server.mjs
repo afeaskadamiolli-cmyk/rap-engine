@@ -3,10 +3,12 @@ import { readFile } from "node:fs/promises";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
+import { preferredSeparationModel, separationModels } from "./voice-model.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const weights = resolve(process.env.RAP_FLOW_MODELS || resolve(root, "..", "private", "flow-models"));
 const audioLimits = { denoise: 180 * 48000 * 4, vocals: 600 * 44100 * 8 };
+const audioTimeout = { denoise: 900_000, vocals: 3_600_000 };
 let busy = false;
 
 async function processAudio(request, response, mode) {
@@ -16,6 +18,11 @@ async function processAudio(request, response, mode) {
   }
   const length = Number(request.headers["content-length"]);
   const alignment = mode === "denoise" ? 4 : 8;
+  const model = request.headers["x-rapengine-model"] ?? preferredSeparationModel;
+  if (mode === "vocals" && !separationModels.has(model)) {
+    response.writeHead(400).end();
+    return;
+  }
   if (request.headers["content-type"] !== "application/octet-stream" ||
       request.headers["x-rapengine-audio"] !== "pcm-f32") {
     response.writeHead(415).end("需要本地编辑器发送的 PCM 音频");
@@ -43,20 +50,22 @@ async function processAudio(request, response, mode) {
     if (offset !== length) throw new Error("partial PCM");
     if (response.destroyed) return;
     worker = new Worker(new URL("voice-worker.mjs", import.meta.url), {
-      workerData: { audio, mode, weights }, transferList: [audio],
+      workerData: { audio, mode, weights, model }, transferList: [audio],
     });
     const result = await new Promise((resolveJob, rejectJob) => {
       worker.once("message", resolveJob);
       worker.once("error", rejectJob);
       worker.once("exit", () => rejectJob(new Error("audio worker exited")));
       response.once("close", () => rejectJob(new Error("audio client disconnected")));
-      timeout = setTimeout(() => rejectJob(new Error("audio processing timed out")), 900_000);
+      timeout = setTimeout(() => rejectJob(new Error("audio processing timed out")), audioTimeout[mode]);
     });
     if (result.error) {
       response.writeHead(503, { "Content-Type": "text/plain; charset=utf-8" }).end(result.error);
       return;
     }
-    response.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" })
+    const headers = { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" };
+    if (mode === "vocals") headers["X-RapEngine-Model"] = model;
+    response.writeHead(200, headers)
       .end(Buffer.from(result.audio));
   } catch (error) {
     if (!response.destroyed) response.writeHead(500).end("本机音频处理失败");

@@ -88,7 +88,9 @@ function instrumentPlayback() {
     window.referenceConversion = {
       frames: count, attacks, rightSilent: right.every((sample) => sample === 0),
     };
-    return Promise.resolve(new Response(new Float32Array(count)));
+    return Promise.resolve(new Response(new Float32Array(count), {
+      headers: { "X-RapEngine-Model": options.headers["X-RapEngine-Model"] },
+    }));
   };
 }
 

@@ -292,7 +292,7 @@ function updatePlayhead() {
 
 function renderTransport() {
   const state = transport?.state ?? "stopped";
-  $("play").disabled = startingPlayback || state === "playing";
+  $("play").disabled = startingPlayback || state === "playing" || Boolean(voicePanel?.capturing);
   $("pause").disabled = state !== "playing";
   $("stop").disabled = !startingPlayback && state === "stopped";
   $("loop-start").value = range.start;
@@ -352,7 +352,7 @@ function finishReferenceSeek(restart = true) {
 }
 
 async function play() {
-  if (startingPlayback || transport?.state === "playing") return;
+  if (startingPlayback || transport?.state === "playing" || voicePanel?.capturing) return;
   const request = ++playbackRequest;
   startingPlayback = true;
   renderTransport();
@@ -844,7 +844,7 @@ try {
       else voicePanel.refresh();
     },
     onGain(gain) { transport?.setReferenceGain(gain); },
-    onAnalyze(clip) { void voicePanel.analyzeSong(clip); },
+    onAnalyze(clip, model, label) { void voicePanel.analyzeSong(clip, model, label); },
     onSeek: seekFromReference,
     onSeekEnd: finishReferenceSeek,
     async onDetectDownbeat(clip, signal) {
@@ -856,7 +856,15 @@ try {
     },
   });
   voicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
-    commit((current) => replaceFlowEvents(current, events, bars)), referencePanel);
+    commit((current) => replaceFlowEvents(current, events, bars)), referencePanel, {
+    prepareMonitor() {
+      context ??= new AudioContext();
+      void context.resume().catch(() => {});
+      return context;
+    },
+    stopPlayback,
+    captureChanged: renderTransport,
+  });
   refreshPatternPanel = connectPatternPanel($, () => history.value, commit);
   listen();
   refresh();

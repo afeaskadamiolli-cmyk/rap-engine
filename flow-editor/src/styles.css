@@ -263,6 +263,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .timeline-scrol
 .voice-flow { grid-column: 1 / -1; }
 .voice-controls { margin-top: 12px; }
 .voice-controls input[type="file"] { min-width: 0; max-width: 100%; }
+.voice-controls input[type="range"] { width: 92px; }
 #voice-status[data-error="true"] { color: #ffb1b1; }
 .voice-preview { margin-top: 10px; overflow-x: auto; }
 .voice-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }

@@ -1,14 +1,19 @@
-export async function processLocally(mode, channelData, signal) {
+export async function processLocally(mode, channelData, signal, model) {
   const body = new Float32Array(channelData.length * channelData[0].length);
   channelData.forEach((channel, index) => body.set(channel, index * channel.length));
+  const headers = { "Content-Type": "application/octet-stream", "X-RapEngine-Audio": "pcm-f32" };
+  if (model) headers["X-RapEngine-Model"] = model;
   const response = await fetch("/audio/" + mode, {
     method: "POST", body, signal,
-    headers: { "Content-Type": "application/octet-stream", "X-RapEngine-Audio": "pcm-f32" },
+    headers,
   });
   if (!response.ok) {
-    if (response.status === 503) throw new Error("本机音频模型处理失败，请检查依赖及模型文件。");
+    if (response.status === 503) throw new Error(await response.text() || "本机音频模型处理失败。");
     if (response.status === 409) throw new Error("本机正在处理另一段音频，请稍后重试。");
     throw new Error("本机音频服务不可用，请重启 Flow Editor。");
+  }
+  if (model && response.headers.get("X-RapEngine-Model") !== model) {
+    throw new Error("请重启 Flow Editor 本机服务后重新分析，以使用选定的模型。");
   }
   const result = new Float32Array(await response.arrayBuffer());
   if (result.length !== channelData[0].length) throw new Error("本机音频服务返回了不完整的音频。");

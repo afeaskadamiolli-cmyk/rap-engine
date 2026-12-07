@@ -189,6 +189,7 @@ export function createTransport(context, {
       onChange(state);
       tick();
       if (state === "playing") interval = setInterval(tick, tickMilliseconds);
+      return firstAt;
     },
     pause() {
       if (state === "playing") {

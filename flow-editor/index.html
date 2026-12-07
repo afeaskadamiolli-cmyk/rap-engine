@@ -82,6 +82,11 @@
                 <label class="snap">原曲音量<input id="reference-volume" type="range" min="0" max="100" value="65"></label>
                 <label class="snap"><input id="reference-mute" type="checkbox">静音原曲</label>
                 <fieldset id="reference-analysis">
+                  <label for="reference-model">分离模型</label>
+                  <select id="reference-model">
+                    <option value="scnet-large">高质量 · SCNet-large</option>
+                    <option value="scnet">快速 · SCNet</option>
+                  </select>
                   <button id="reference-analyze" type="button">从当前原曲分析 Flow</button>
                   <a href="#voice-title">查看 Flow 预览</a>
                 </fieldset>
@@ -158,10 +163,17 @@
           </section>
           <section class="detail-panel voice-flow" aria-labelledby="voice-title">
             <h2 id="voice-title">人声转 Flow</h2>
-            <p class="empty-selection" id="voice-guidance">先设好 BPM，再对着麦克风念节奏。录音默认从第一声开始计拍，最长 3 分钟。</p>
+            <p class="empty-selection" id="voice-guidance">先设好 BPM，佩戴耳机录音，最长 3 分钟。开启监听时以监听首拍对齐，关闭时以第一声对齐。</p>
             <div class="controls voice-controls">
               <button id="voice-record" type="button">开始录音</button>
               <button id="voice-stop-recording" type="button" disabled>停止并识别</button>
+              <label for="voice-monitor">录音监听</label>
+              <select id="voice-monitor">
+                <option value="metronome">BPM 节拍器</option>
+                <option value="kick">循环 Kick 轨</option>
+                <option value="off">关闭</option>
+              </select>
+              <label class="range-label" for="voice-monitor-volume">监听音量<input id="voice-monitor-volume" type="range" min="0" max="100" value="65"></label>
               <label for="voice-file">本地音频</label>
               <input id="voice-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" aria-describedby="voice-guidance">
               <label class="range-label">录音中的第一拍（秒）<input id="voice-downbeat" type="number" step="any" value="0"></label>

@@ -2,10 +2,33 @@ import { previewVoiceFlow } from "./voice-flow.mjs";
 import { analyzeAudio, monoBuffer, processLocally } from "./voice-audio.mjs";
 import { BEATS_PER_BAR, MAX_BARS } from "./project.mjs";
 import { clipDuration, referenceStereo, REFERENCE_SAMPLE_RATE } from "./reference-audio.mjs";
+import { trackAudio } from "./sounds.mjs";
+import { createTransport } from "./transport.mjs";
 
 const sampleRate = 16_000;
 const maxBytes = 64 * 1024 * 1024;
 const maxSeconds = 180;
+
+const metronome = {
+  id: "metronome",
+  instrument: "kick",
+  audio: { voice: "punch" },
+  events: Array.from({ length: BEATS_PER_BAR }, (_, beat) => ({
+    id: `metronome-${beat}`,
+    start_beat: beat,
+    duration_beats: 0.125,
+    velocity: beat === 0 ? 127 : 82,
+  })),
+};
+
+function recordingMonitor(project, mode) {
+  const kicks = mode === "kick" ? project.tracks.filter((track) => {
+    const { muted, volume } = trackAudio(track);
+    return track.instrument === "kick" && track.id !== "flow" && !muted && volume > 0 &&
+      track.events.some((event) => event.velocity > 0);
+  }) : [];
+  return kicks.length ? { ...project, tracks: kicks } : { ...project, bars: 1, tracks: [metronome] };
+}
 
 function addCell(row, tag, label) {
   const cell = document.createElement(tag);
@@ -38,7 +61,7 @@ function previewTable(measures, counts, firstBar) {
   return table;
 }
 
-export function connectVoicePanel(element, getProject, applyEvents, reference) {
+export function connectVoicePanel(element, getProject, applyEvents, reference, playback) {
   const picker = element("voice-file");
   const downbeat = element("voice-downbeat");
   const snap = element("voice-snap");
@@ -47,6 +70,8 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   const preview = element("voice-preview");
   const record = element("voice-record");
   const stop = element("voice-stop-recording");
+  const monitor = element("voice-monitor");
+  const monitorVolume = element("voice-monitor-volume");
   const recordingAudio = element("voice-recorded-audio");
   const song = element("voice-song");
   const stemControls = element("voice-stem-controls");
@@ -57,8 +82,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   let onsets = [];
   let pending;
   let recorder;
+  let recordingState = "idle";
+  let monitorTransport;
+  let monitorGain;
   let takeUrl;
   let trimmed = false;
+  let alignedToMonitor = false;
   let stemUrl;
   let analyzingSong = false;
   let job;
@@ -110,6 +139,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     if (uncertain) messages.push(`${uncertain} 拍无法匹配常用细分，保留原始时序`);
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
     if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
+    if (alignedToMonitor) messages.push("已按监听首拍估算位置，可手动调整首拍");
     if (stemUrl) {
       messages.push(`首个检测起点位于当前原曲 ${onsets[0].time.toFixed(2)} 秒`);
       if (pending.bars > project.bars) messages.push(`应用后工程扩展至 ${pending.bars} 小节`);
@@ -123,6 +153,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   function clearPreview() {
     onsets = [];
     trimmed = false;
+    alignedToMonitor = false;
     previewBar.value = "1";
     refresh();
   }
@@ -150,7 +181,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     takeUrl = undefined;
   }
 
-  async function analyze(blob, current, fromMicrophone) {
+  async function analyze(blob, current, fromMicrophone, monitorDownbeat) {
     if (!blob.size) {
       feedback("没有音频数据，请重新录制或选择文件。", true);
       return;
@@ -210,8 +241,9 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
       return;
     }
     if (fromMicrophone) {
-      downbeat.value = String(onsets[0].time);
-      trimmed = true;
+      downbeat.value = String(monitorDownbeat ?? onsets[0].time);
+      trimmed = monitorDownbeat === undefined;
+      alignedToMonitor = !trimmed;
     }
     refresh();
   }
@@ -224,7 +256,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     feedback("");
     if (picker.files[0]) void analyze(picker.files[0], current, false);
   });
-  async function analyzeSong(clip) {
+  async function analyzeSong(clip, model, label) {
     const current = ++request;
     clearAudio();
     clearPreview();
@@ -233,9 +265,9 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     reference.analyzing(true);
     const controller = new AbortController();
     job = controller;
-    feedback("正在本机分离选定音频中的人声…");
+    feedback(`正在本机使用 ${label} 分离人声。整曲处理可能需要数分钟。`);
     try {
-      const samples = await processLocally("vocals", referenceStereo(clip), controller.signal);
+      const samples = await processLocally("vocals", referenceStereo(clip), controller.signal, model);
       if (current !== request) return;
       feedback("正在后台检测人声起点…");
       const { onsets: detected, wav } = await analyzeAudio("rap", [samples], REFERENCE_SAMPLE_RATE, { signal: controller.signal });
@@ -272,12 +304,41 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   element("voice-stem-position").addEventListener("click", () => reference.setDownbeat(stem.currentTime));
 
   function setRecordingState(state) {
+    recordingState = state;
     record.disabled = state !== "idle";
     picker.disabled = state !== "idle";
     song.disabled = state !== "idle";
     element("reference-analysis").disabled = state !== "idle";
+    monitor.disabled = state === "starting" || state === "recording";
     stop.disabled = state !== "recording";
+    playback.captureChanged();
   }
+
+  function stopMonitor() {
+    monitorTransport?.stop();
+    monitorGain?.disconnect();
+    monitorTransport = undefined;
+    monitorGain = undefined;
+  }
+
+  function startMonitor(context, project) {
+    monitorGain = context.createGain();
+    monitorGain.gain.value = monitorVolume.valueAsNumber / 100;
+    monitorGain.connect(context.destination);
+    monitorTransport = createTransport(context, { output: monitorGain });
+    return monitorTransport.play(project, { loop: true });
+  }
+
+  function syncMonitorVolume() {
+    monitorVolume.disabled = monitor.value === "off";
+    if (monitorGain) {
+      monitorGain.gain.setTargetAtTime(monitorVolume.valueAsNumber / 100, monitorGain.context.currentTime, 0.015);
+    }
+  }
+
+  monitor.addEventListener("change", syncMonitorVolume);
+  monitorVolume.addEventListener("input", syncMonitorVolume);
+  syncMonitorVolume();
 
   record.addEventListener("click", async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -289,9 +350,15 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     clearPreview();
     picker.value = "";
     downbeat.value = "0";
+    const mode = monitor.value;
     setRecordingState("starting");
+    playback.stopPlayback();
     feedback("正在请求麦克风权限…");
     let stream;
+    let monitorContext;
+    if (mode !== "off") {
+      try { monitorContext = playback.prepareMonitor(); } catch { /* Microphone capture can still start. */ }
+    }
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -305,15 +372,20 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
       const chunks = [];
       let failed = false;
       let limit;
+      let monitorDownbeat;
       active.addEventListener("dataavailable", ({ data }) => {
         if (data.size) chunks.push(data);
       });
       active.addEventListener("error", () => {
         failed = true;
+        if (recorder === active) stopMonitor();
       });
       active.addEventListener("stop", async () => {
         clearTimeout(limit);
-        if (recorder === active) recorder = undefined;
+        if (recorder === active) {
+          stopMonitor();
+          recorder = undefined;
+        }
         stream.getTracks().forEach((track) => track.stop());
         if (current !== request) return;
         setRecordingState("processing");
@@ -328,21 +400,41 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
             recordingAudio.src = takeUrl;
             recordingAudio.hidden = false;
           }
-          await analyze(take, current, true);
+          await analyze(take, current, true, monitorDownbeat);
         } finally {
           if (current === request) setRecordingState("idle");
         }
       });
+      const captureStart = monitorContext?.currentTime;
       active.start();
+      let message = "正在录音。念完后点击「停止并识别」。";
+      if (mode !== "off") {
+        message = "未能开启监听，麦克风正在录音。";
+        if (monitorContext?.state === "running") {
+          try {
+            const project = recordingMonitor(getProject(), mode);
+            monitorDownbeat = startMonitor(monitorContext, project) - captureStart;
+            const playingKick = project.tracks[0] !== metronome;
+            const title = playingKick ? "循环 Kick 轨" : "BPM 节拍器";
+            const fallback = mode === "kick" && !playingKick ? "Kick 轨没有可播放的事件，已切换节拍器。" : "";
+            message = `${fallback}正在录音 · ${project.bpm} BPM · ${title}。`;
+          } catch {
+            stopMonitor();
+          }
+        }
+      }
       limit = setTimeout(() => {
-        if (active.state === "recording") active.stop();
+        if (recorder !== active || active.state !== "recording") return;
+        stopMonitor();
+        active.stop();
       }, maxSeconds * 1000);
       setRecordingState("recording");
-      feedback("正在录音。念完后点击「停止并识别」。");
+      feedback(message);
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
-      recorder = undefined;
       if (current !== request) return;
+      stopMonitor();
+      recorder = undefined;
       setRecordingState("idle");
       const message = error.name === "NotAllowedError" ? "没有麦克风权限。请在浏览器允许后重试，或导入录音。"
         : error.name === "NotFoundError" ? "没有找到麦克风，请连接麦克风后重试。"
@@ -352,18 +444,22 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   });
   stop.addEventListener("click", () => {
     if (recorder?.state !== "recording") return;
+    stopMonitor();
     setRecordingState("processing");
     feedback("正在结束录音…");
     recorder.stop();
   });
   window.addEventListener("pagehide", () => {
     request += 1;
+    stopMonitor();
     recorder?.stream.getTracks().forEach((track) => track.stop());
+    recorder = undefined;
     clearAudio();
     setRecordingState("idle");
   });
   downbeat.addEventListener("input", () => {
     trimmed = false;
+    alignedToMonitor = false;
     refresh();
   });
   snap.addEventListener("change", refresh);
@@ -377,5 +473,8 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
       feedback(`已写入 ${events.length} 个 Flow 事件。可播放试听、手动编辑或撤销。`);
     }
   });
-  return { refresh, analyzeSong, invalidateSong };
+  return {
+    refresh, analyzeSong, invalidateSong,
+    get capturing() { return recordingState === "starting" || recordingState === "recording"; },
+  };
 }
