@@ -19,7 +19,7 @@
         <div class="workspace-header">
           <div>
             <h1 id="editor-title">Flow Editor</h1>
-            <p class="guidance">点按网格添加。拖动事件移动，拖动右缘调整时长。</p>
+            <p class="guidance">左键点空格添加，右键点事件删除。拖动事件移动，拖动右缘调整时长。</p>
           </div>
           <div class="project-controls">
             <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
@@ -94,8 +94,10 @@
           </section>
           <section class="detail-panel voice-flow" aria-labelledby="voice-title">
             <h2 id="voice-title">人声转 Flow</h2>
-            <p class="empty-selection" id="voice-guidance">使用当前工程 BPM。请选一段与节拍对齐的清晰人声录音，最长 3 分钟。</p>
+            <p class="empty-selection" id="voice-guidance">先设好 BPM，再对着麦克风念节奏。录音默认从第一声开始计拍，最长 3 分钟。</p>
             <div class="controls voice-controls">
+              <button id="voice-record" type="button">开始录音</button>
+              <button id="voice-stop-recording" type="button" disabled>停止并识别</button>
               <label for="voice-file">本地音频</label>
               <input id="voice-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" aria-describedby="voice-guidance">
               <label class="range-label">录音中的第一拍（秒）<input id="voice-downbeat" type="number" step="any" value="0"></label>
@@ -103,6 +105,7 @@
               <button id="voice-apply" type="button" disabled>替换 Flow 轨事件</button>
             </div>
             <p id="voice-status" class="empty-selection" role="status"></p>
+            <audio id="voice-recorded-audio" controls preload="metadata" hidden aria-label="试听本次录音"></audio>
             <div id="voice-preview" class="voice-preview" hidden></div>
           </section>
         </div>

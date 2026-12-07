@@ -31,19 +31,48 @@ await withBrowser(async ({ evaluate, send }) => {
       return { x: rect.left + rect.width * ${xRatio}, y: rect.top + rect.height / 2 };
     })()`);
   }
-  async function mouse(target, mode, buttons) {
+  async function mouse(target, mode, buttons, button = "left") {
     return send("Input.dispatchMouseEvent", {
-      ...target, type: mode, button: mode === "mouseMoved" ? "none" : "left", buttons, clickCount: 1,
+      ...target, type: mode, button: mode === "mouseMoved" ? "none" : button, buttons, clickCount: 1,
     });
   }
-  async function mouseClick(selector) {
+  async function mouseClick(selector, button = "left") {
     const at = await coordinates(selector);
-    await mouse(at, "mousePressed", 1);
-    await mouse(at, "mouseReleased", 0);
+    await mouse(at, "mousePressed", button === "right" ? 2 : 1, button);
+    await mouse(at, "mouseReleased", 0, button);
+  }
+  async function pressKey(key, code, windowsVirtualKeyCode, modifiers = 0) {
+    const params = { key, code, windowsVirtualKeyCode, modifiers };
+    await send("Input.dispatchKeyEvent", { type: "keyDown", ...params });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...params });
   }
   await mouseClick(addedCell);
-  assert.equal((await save()).tracks[1].events.length, 18);
-  await click("#remove-event");
+  const afterPlacement = await save();
+  assert.equal(afterPlacement.tracks[1].events.length, 18);
+  const placed = afterPlacement.tracks[1].events.find((event) => event.start_beat === 0.25);
+  assert.ok(placed);
+  const placedNote = '[data-event-id="' + placed.id + '"]';
+  const presetNote = '[data-event-id="' + preset.tracks[1].events[0].id + '"]';
+  await mouseClick(presetNote);
+  assert.deepEqual(await save(), afterPlacement);
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(presetNote)}).getAttribute("aria-pressed")`), "true");
+  await evaluate(`document.addEventListener("contextmenu", (event) => {
+    window.gridRightClick = { prevented: event.defaultPrevented, trusted: event.isTrusted };
+  }, { once: true })`);
+  await mouseClick(placedNote, "right");
+  assert.deepEqual(await evaluate("window.gridRightClick"), { prevented: true, trusted: true });
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(presetNote)}).getAttribute("aria-pressed")`), "true");
+  assert.deepEqual(await save(), preset);
+  await pressKey("z", "KeyZ", 90, 2);
+  assert.deepEqual(await save(), afterPlacement);
+  await mouseClick(placedNote);
+  await pressKey("Delete", "Delete", 46);
+  assert.deepEqual(await save(), preset);
+  const kickNote = '[data-event-id="' + preset.tracks[0].events[0].id + '"]';
+  await mouseClick(kickNote, "right");
+  assert.equal((await save()).tracks[0].events.length, preset.tracks[0].events.length - 1);
+  assert.deepEqual((await save()).tracks[1], preset.tracks[1]);
+  await click("#undo");
   assert.deepEqual(await save(), preset);
 
   await change("#bars", 16);
@@ -156,5 +185,7 @@ await withBrowser(async ({ evaluate, send }) => {
     freeDrag: { start, duration }, snappedStart, velocity: 120, text: "向前",
     undoSteps: 50, redoSteps: 50, exportRoundTrip: true, rejectedInvalidFile: true,
     refreshRestored: true, v1Import: true, blankProject: true,
+    trustedMousePlacement: true, trustedMouseSelection: true, rightClickDeletesFlowAndKick: true,
+    rightClickContextMenuSuppressed: true, keyboardDelete: true, keyboardUndo: true,
   }, null, 2));
 });

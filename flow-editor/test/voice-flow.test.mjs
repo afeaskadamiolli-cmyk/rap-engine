@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createBlankProject, createProjectHistory, projectBeats, replaceFlowEvents, validateProject } from "../src/project.mjs";
-import { detectVoiceOnsets, previewVoiceFlow } from "../src/voice-flow.mjs";
+import { detectVoiceAttacks, detectVoiceOnsets, previewVoiceFlow } from "../src/voice-flow.mjs";
 import { formantSyllables, mixedBeats, tripletBeats } from "./voice-fixture.mjs";
 
 const project = { ...createBlankProject(), bars: 1, bpm: 120 };
@@ -36,6 +36,26 @@ test("distinguishes silence, out-of-range onsets, near-boundary attacks and off-
   const nearBeat = previewVoiceFlow([0.496, 0.745], project, 0, true);
   assert.deepEqual(starts(nearBeat), [1, 1.5]);
   assert.throws(() => previewVoiceFlow([], project, NaN, false), /第一拍/);
+});
+
+test("trims the lead-in and preserves dense hits, pauses, and relative strength", () => {
+  const bpm = 180;
+  const beats = [0, 1 / 3, 2 / 3, 1.5, 2, 2.25, 2.5, 2.75, 3, 3.25];
+  const times = beats.map((beat) => 0.63 + beat * 60 / bpm);
+  const recording = formantSyllables(times);
+  const samples = recording.getChannelData(0);
+  for (let i = 0; i < samples.length; i += 1) samples[i] += Math.sin(i * 1.31) * 0.001;
+  for (let i = Math.round(times[1] * recording.sampleRate); i < Math.round(times[2] * recording.sampleRate); i += 1) {
+    samples[i] *= 0.28;
+  }
+  const attacks = detectVoiceAttacks(recording, true);
+  assert.equal(attacks.length, beats.length);
+  assert.ok(attacks.every(({ time }, index) => Math.abs(time - times[index]) < 0.015));
+  const result = previewVoiceFlow(attacks, { ...project, bpm }, attacks[0].time, true);
+  assert.deepEqual(starts(result), beats);
+  assert.equal(result.measures[0][0], "三连音");
+  assert.equal(result.measures[0][2], "十六分");
+  assert.ok(result.events[1].velocity < result.events[0].velocity - 20);
 });
 
 test("imports one undoable Flow replacement with valid serialized event data", () => {

@@ -1,4 +1,4 @@
-import { detectVoiceOnsets, previewVoiceFlow } from "./voice-flow.mjs";
+import { detectVoiceAttacks, previewVoiceFlow } from "./voice-flow.mjs";
 
 const sampleRate = 16_000;
 const maxBytes = 64 * 1024 * 1024;
@@ -34,9 +34,15 @@ export function connectVoicePanel(element, getProject, applyEvents) {
   const apply = element("voice-apply");
   const status = element("voice-status");
   const preview = element("voice-preview");
+  const record = element("voice-record");
+  const stop = element("voice-stop-recording");
+  const recordingAudio = element("voice-recorded-audio");
   let request = 0;
   let onsets = [];
   let pending;
+  let recorder;
+  let takeUrl;
+  let trimmed = false;
 
   function feedback(text, failed = false) {
     status.textContent = text;
@@ -62,20 +68,35 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     if (outOfRange) messages.push(`${outOfRange} 个起点超出工程范围`);
     if (uncertain) messages.push(`${uncertain} 拍无法匹配常用细分，保留原始时序`);
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
+    if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
     feedback(messages.join("。") + "。");
     apply.disabled = events.length === 0;
     preview.append(previewTable(measures));
     preview.hidden = false;
   }
 
-  picker.addEventListener("change", async () => {
-    const file = picker.files[0];
-    const current = ++request;
+  function clearPreview() {
     onsets = [];
+    trimmed = false;
     refresh();
-    feedback("");
-    if (!file) return;
-    if (file.size > maxBytes) {
+  }
+
+  function clearAudio() {
+    if (!takeUrl) return;
+    recordingAudio.pause();
+    recordingAudio.removeAttribute("src");
+    recordingAudio.load();
+    recordingAudio.hidden = true;
+    URL.revokeObjectURL(takeUrl);
+    takeUrl = undefined;
+  }
+
+  async function analyze(blob, current, fromMicrophone) {
+    if (!blob.size) {
+      feedback("没有音频数据，请重新录制或选择文件。", true);
+      return;
+    }
+    if (blob.size > maxBytes) {
       feedback("音频文件超过 64 MiB，请先裁剪。", true);
       return;
     }
@@ -83,7 +104,7 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     let decoded;
     try {
       const decoder = new OfflineAudioContext(1, 1, sampleRate);
-      decoded = await decoder.decodeAudioData(await file.arrayBuffer());
+      decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
     } catch {
       if (current === request) feedback("无法解码音频，请检查文件或转成 WAV 后重试。", true);
       return;
@@ -93,14 +114,120 @@ export function connectVoicePanel(element, getProject, applyEvents) {
       feedback("音频超过 3 分钟，请先裁剪。", true);
       return;
     }
-    onsets = detectVoiceOnsets(decoded);
+    onsets = detectVoiceAttacks(decoded, fromMicrophone);
     if (onsets.length === 0) {
       feedback("没有检测到清晰的发声起点。请检查录音音量或重新录制。", true);
       return;
     }
+    if (fromMicrophone) {
+      downbeat.value = String(onsets[0].time);
+      trimmed = true;
+    }
+    refresh();
+  }
+
+  picker.addEventListener("change", () => {
+    const current = ++request;
+    if (takeUrl) downbeat.value = "0";
+    clearAudio();
+    clearPreview();
+    feedback("");
+    if (picker.files[0]) void analyze(picker.files[0], current, false);
+  });
+
+  function setRecordingState(state) {
+    record.disabled = state !== "idle";
+    picker.disabled = state !== "idle";
+    stop.disabled = state !== "recording";
+  }
+
+  record.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      feedback("此页面无法使用麦克风。请在本机浏览器打开，或导入录音。", true);
+      return;
+    }
+    const current = ++request;
+    clearAudio();
+    clearPreview();
+    picker.value = "";
+    downbeat.value = "0";
+    setRecordingState("starting");
+    feedback("正在请求麦克风权限…");
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      if (current !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      const active = new MediaRecorder(stream);
+      recorder = active;
+      const chunks = [];
+      let failed = false;
+      let limit;
+      active.addEventListener("dataavailable", ({ data }) => {
+        if (data.size) chunks.push(data);
+      });
+      active.addEventListener("error", () => {
+        failed = true;
+      });
+      active.addEventListener("stop", async () => {
+        clearTimeout(limit);
+        if (recorder === active) recorder = undefined;
+        stream.getTracks().forEach((track) => track.stop());
+        if (current !== request) return;
+        setRecordingState("processing");
+        try {
+          if (failed) {
+            feedback("录音中断，请重新录制。", true);
+            return;
+          }
+          const take = new Blob(chunks, { type: active.mimeType });
+          if (take.size) {
+            takeUrl = URL.createObjectURL(take);
+            recordingAudio.src = takeUrl;
+            recordingAudio.hidden = false;
+          }
+          await analyze(take, current, true);
+        } finally {
+          if (current === request) setRecordingState("idle");
+        }
+      });
+      active.start();
+      limit = setTimeout(() => {
+        if (active.state === "recording") active.stop();
+      }, maxSeconds * 1000);
+      setRecordingState("recording");
+      feedback("正在录音。念完后点击「停止并识别」。");
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      recorder = undefined;
+      if (current !== request) return;
+      setRecordingState("idle");
+      const message = error.name === "NotAllowedError" ? "没有麦克风权限。请在浏览器允许后重试，或导入录音。"
+        : error.name === "NotFoundError" ? "没有找到麦克风，请连接麦克风后重试。"
+          : "无法开始录音，请检查麦克风是否可用。";
+      feedback(message, true);
+    }
+  });
+  stop.addEventListener("click", () => {
+    if (recorder?.state !== "recording") return;
+    setRecordingState("processing");
+    feedback("正在结束录音…");
+    recorder.stop();
+  });
+  window.addEventListener("pagehide", () => {
+    request += 1;
+    recorder?.stream.getTracks().forEach((track) => track.stop());
+    clearAudio();
+    setRecordingState("idle");
+  });
+  downbeat.addEventListener("input", () => {
+    trimmed = false;
     refresh();
   });
-  downbeat.addEventListener("input", refresh);
   snap.addEventListener("change", refresh);
   apply.addEventListener("click", () => {
     if (!pending?.events.length) return;
