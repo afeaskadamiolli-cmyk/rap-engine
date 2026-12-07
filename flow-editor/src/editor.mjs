@@ -756,6 +756,7 @@ function listen() {
     });
   }
   $("new-project").addEventListener("click", () => {
+    voicePanel.reset();
     referencePanel.clear();
     selection.clear();
     cursorOverride = false;
@@ -769,6 +770,7 @@ function listen() {
     if (!file) return;
     try {
       const loaded = validateProject(JSON.parse(await file.text()));
+      voicePanel.reset();
       referencePanel.clear();
       selection.clear();
       cursorOverride = false;

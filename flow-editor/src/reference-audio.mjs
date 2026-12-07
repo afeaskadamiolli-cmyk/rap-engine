@@ -47,7 +47,7 @@ export function editReferenceClip(clip, start, end, operation) {
   const { from, to } = referenceSelection(clip, start, end);
   const keep = operation === "crop";
   const length = keep ? to - from : clip.length - (to - from);
-  if (length === 0) throw new RangeError("要删除整首歌，请使用「移除原曲」。");
+  if (length === 0) throw new RangeError("要删除整段音频，请使用「移除当前音频」。");
   if (length === clip.length) return clip;
 
   const regions = keep ? sliceRegions(clip.regions, from, to) : [

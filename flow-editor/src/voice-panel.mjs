@@ -30,6 +30,19 @@ function recordingMonitor(project, mode) {
   return kicks.length ? { ...project, tracks: kicks } : { ...project, bars: 1, tracks: [metronome] };
 }
 
+function recordingOnsets(clip, onsets) {
+  let seconds = 0;
+  const rate = clip.buffer.sampleRate;
+  return clip.regions.flatMap(({ from, to }) => {
+    const start = from / rate;
+    const end = to / rate;
+    const offset = seconds - start;
+    seconds += end - start;
+    return onsets.filter(({ time }) => time >= start && time < end)
+      .map((onset) => ({ ...onset, time: onset.time + offset }));
+  });
+}
+
 function addCell(row, tag, label) {
   const cell = document.createElement(tag);
   cell.textContent = label;
@@ -73,6 +86,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
   const monitor = element("voice-monitor");
   const monitorVolume = element("voice-monitor-volume");
   const recordingAudio = element("voice-recorded-audio");
+  const recordingLink = element("voice-recording-reference");
   const song = element("voice-song");
   const stemControls = element("voice-stem-controls");
   const stem = element("voice-stem");
@@ -86,12 +100,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
   let monitorTransport;
   let monitorGain;
   let takeUrl;
-  let trimmed = false;
-  let alignedToMonitor = false;
   let stemUrl;
   let analyzingSong = false;
   let job;
   let recordingSnap;
+  let recordingPreview = false;
+  let recordingAlignment;
 
   function showPreview() {
     const { measures, hitCounts } = pending;
@@ -116,7 +130,17 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
     preview.hidden = true;
     previewControls.hidden = true;
     preview.replaceChildren();
+    const recording = reference.recordingClip;
+    recordingLink.hidden = !recording;
+    if (recordingPreview) {
+      downbeat.disabled = !recording;
+      if (recording) downbeat.value = String(recording.downbeat / recording.buffer.sampleRate);
+    }
     if (onsets.length === 0) return;
+    if (recordingPreview && !recording) {
+      feedback("录音已从对照区移除。");
+      return;
+    }
     const project = getProject();
     const clip = reference.clip;
     if (stemUrl && !clip) {
@@ -124,10 +148,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
       return;
     }
     try {
-      const start = stemUrl ? clip.downbeat / clip.buffer.sampleRate : downbeat.valueAsNumber;
-      const sourceBars = stemUrl ? Math.ceil((clipDuration(clip) - start) * project.bpm / (60 * BEATS_PER_BAR)) : 0;
-      const bars = stemUrl ? Math.max(project.bars, Math.min(MAX_BARS, sourceBars)) : project.bars;
-      pending = { ...previewVoiceFlow(onsets, { ...project, bars }, start, snap.checked, { strictStart: Boolean(stemUrl) }), bars };
+      const source = stemUrl ? clip : recordingPreview ? recording : undefined;
+      const start = source ? source.downbeat / source.buffer.sampleRate : downbeat.valueAsNumber;
+      const sourceBars = source ? Math.ceil((clipDuration(source) - start) * project.bpm / (60 * BEATS_PER_BAR) - 1e-9) : 0;
+      const bars = Math.max(project.bars, Math.min(MAX_BARS, sourceBars));
+      const attacks = recordingPreview ? recordingOnsets(recording, onsets) : onsets;
+      pending = { ...previewVoiceFlow(attacks, { ...project, bars }, start, snap.checked, { strictStart: Boolean(stemUrl) }), bars };
     } catch (error) {
       feedback(error.message, true);
       return;
@@ -138,8 +164,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
     if (outOfRange) messages.push(`${outOfRange} 个起点超出工程范围`);
     if (uncertain) messages.push(`${uncertain} 拍无法匹配常用细分，保留原始时序`);
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
-    if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
-    if (alignedToMonitor) messages.push("已按监听首拍估算位置，可手动调整首拍");
+    if (recordingAlignment && recording &&
+      Math.round(recordingAlignment.firstBeat * recording.buffer.sampleRate) === recording.downbeat) {
+      messages.push(recordingAlignment.monitored
+        ? "已按监听首拍估算位置，可手动调整首拍"
+        : "已对齐录音第一声，可手动调整首拍");
+    }
     if (stemUrl) {
       messages.push(`首个检测起点位于当前原曲 ${onsets[0].time.toFixed(2)} 秒`);
       if (pending.bars > project.bars) messages.push(`应用后工程扩展至 ${pending.bars} 小节`);
@@ -152,8 +182,9 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
 
   function clearPreview() {
     onsets = [];
-    trimmed = false;
-    alignedToMonitor = false;
+    recordingPreview = false;
+    recordingAlignment = undefined;
+    downbeat.disabled = false;
     previewBar.value = "1";
     refresh();
   }
@@ -205,47 +236,46 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
       feedback("音频超过 3 分钟，请先裁剪。", true);
       return;
     }
-    if (fromMicrophone) {
-      const left = decoded.getChannelData(0);
-      const right = decoded.getChannelData(Math.min(1, decoded.numberOfChannels - 1));
-      const channels = [left.map((value, index) => (value + right[index]) * 0.5)];
-      const controller = new AbortController();
-      job = controller;
-      feedback("正在本机降噪并识别起音…");
-      try {
-        const samples = await processLocally("denoise", channels, controller.signal);
-        if (current !== request) return;
-        decoded = monoBuffer(samples, rate);
-      } catch (error) {
-        if (current === request) feedback(error.message, true);
-        return;
-      } finally {
-        if (job === controller) job = undefined;
-      }
-    }
     const controller = new AbortController();
     job = controller;
+    const original = decoded;
+    let analysisError;
     try {
+      if (fromMicrophone) {
+        const left = original.getChannelData(0);
+        const right = original.getChannelData(Math.min(1, original.numberOfChannels - 1));
+        const mono = left.map((value, index) => (value + right[index]) * 0.5);
+        feedback("正在本机降噪并识别起音…");
+        const samples = await processLocally("denoise", [mono], controller.signal);
+        if (current !== request) return;
+        decoded = monoBuffer(samples, rate);
+      }
       const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index).slice());
       const result = await analyzeAudio(fromMicrophone ? "microphone" : "voice", channels, rate, { signal: controller.signal });
       if (current !== request) return;
       onsets = result.onsets;
     } catch (error) {
-      if (current === request) feedback(error.message, true);
-      return;
+      if (current !== request) return;
+      analysisError = error;
     } finally {
       if (job === controller) job = undefined;
+    }
+    if (fromMicrophone) {
+      recordingPreview = true;
+      const monitored = monitorDownbeat >= 0 && monitorDownbeat < original.duration;
+      const firstBeat = monitored ? monitorDownbeat : onsets[0]?.time ?? 0;
+      recordingAlignment = { firstBeat, monitored };
+      reference.setRecording(original, firstBeat);
+    }
+    if (analysisError) {
+      feedback(analysisError.message, true);
+      return;
     }
     if (onsets.length === 0) {
       feedback("没有检测到清晰的发声起点。请检查录音音量或重新录制。", true);
       return;
     }
-    if (fromMicrophone) {
-      downbeat.value = String(monitorDownbeat ?? onsets[0].time);
-      trimmed = monitorDownbeat === undefined;
-      alignedToMonitor = !trimmed;
-    }
-    refresh();
+    if (!fromMicrophone) refresh();
   }
 
   picker.addEventListener("change", () => {
@@ -302,6 +332,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
   }
 
   element("voice-stem-position").addEventListener("click", () => reference.setDownbeat(stem.currentTime));
+  recordingLink.addEventListener("click", () => reference.showRecording());
 
   function setRecordingState(state) {
     recordingState = state;
@@ -449,32 +480,45 @@ export function connectVoicePanel(element, getProject, applyEvents, reference, p
     feedback("正在结束录音…");
     recorder.stop();
   });
-  window.addEventListener("pagehide", () => {
+  function reset() {
     request += 1;
     stopMonitor();
     recorder?.stream.getTracks().forEach((track) => track.stop());
     recorder = undefined;
     clearAudio();
+    clearPreview();
+    downbeat.value = "0";
+    feedback("");
     setRecordingState("idle");
-  });
+  }
+  window.addEventListener("pagehide", reset);
   downbeat.addEventListener("input", () => {
-    trimmed = false;
-    alignedToMonitor = false;
+    if (recordingPreview) return;
     refresh();
+  });
+  downbeat.addEventListener("change", () => {
+    if (!recordingPreview) return;
+    const changed = reference.setDownbeat(downbeat.valueAsNumber, "recording");
+    refresh();
+    if (!changed) feedback("首拍位置必须位于录音内。", true);
   });
   snap.addEventListener("change", refresh);
   previewBar.addEventListener("change", () => { if (pending) showPreview(); });
   apply.addEventListener("click", () => {
     if (!pending?.events.length) return;
+    const { bars } = pending;
     const events = pending.events.map((event) => ({ ...event, id: crypto.randomUUID() }));
-    if (applyEvents(events, pending.bars)) {
+    if (recordingPreview) reference.showRecording();
+    if (applyEvents(events, bars)) {
       pending = undefined;
       apply.disabled = true;
-      feedback(`已写入 ${events.length} 个 Flow 事件。可播放试听、手动编辑或撤销。`);
+      feedback(recordingPreview
+        ? `已写入 ${events.length} 个 Flow 事件。点「播放」可同步对照本次录音。`
+        : `已写入 ${events.length} 个 Flow 事件。可播放试听、手动编辑或撤销。`);
     }
   });
   return {
-    refresh, analyzeSong, invalidateSong,
+    refresh, analyzeSong, invalidateSong, reset,
     get capturing() { return recordingState === "starting" || recordingState === "recording"; },
   };
 }

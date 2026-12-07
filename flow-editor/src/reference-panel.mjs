@@ -19,12 +19,15 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   const volume = element("reference-volume");
   const mute = element("reference-mute");
   const picker = element("voice-song");
+  const sourcePicker = element("reference-source");
+  const analysis = element("reference-analysis");
+  const detect = element("reference-detect-downbeat");
   const undo = element("reference-undo");
   const crop = element("reference-crop");
   const remove = element("reference-delete");
-  const undoStack = [];
+  const sources = {};
   let clip;
-  let fileName;
+  let activeSource;
   let loadRequest = 0;
   let drag;
   let scrubbing = false;
@@ -96,8 +99,8 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
       position.max = String(duration);
       start.value = "0";
       end.value = "0";
-      undo.disabled = undoStack.length === 0;
-      element("reference-name").textContent = fileName;
+      undo.disabled = sources[activeSource].undoStack.length === 0;
+      element("reference-name").textContent = sources[activeSource].name;
       element("reference-duration").value = duration.toFixed(2) + " 秒";
       updateAnchor();
       updateSelection();
@@ -106,12 +109,32 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
     onChange(true);
   }
 
+  function selectSource(source) {
+    activeSource = source;
+    sourcePicker.hidden = !(sources.song && sources.recording);
+    for (const option of sourcePicker.options) option.disabled = !sources[option.value];
+    sourcePicker.value = source ?? "";
+    analysis.hidden = source !== "song";
+    detect.hidden = source !== "song";
+    element("reference-song-hint").hidden = source !== "song";
+    feedback("");
+    setClip(sources[source]?.clip);
+  }
+
+  function loadSource(source, name, next) {
+    sources[source] = { name, clip: next, undoStack: [] };
+    selectSource(source);
+  }
+
   function edit(operation) {
     try {
       const next = editReferenceClip(clip, start.valueAsNumber, end.valueAsNumber, operation);
       if (next === clip) return;
+      const entry = sources[activeSource];
+      const { undoStack } = entry;
       undoStack.push(clip);
       if (undoStack.length > 50) undoStack.shift();
+      entry.clip = next;
       setClip(next);
       feedback(operation === "crop" ? "已保留选区。" : "已删除选区并合拢。");
     } catch (invalid) {
@@ -119,25 +142,35 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
     }
   }
 
-  function setDownbeat(second) {
-    if (!clip) return;
-    const frame = Math.round(second * clip.buffer.sampleRate);
-    if (!Number.isInteger(frame) || frame < 0 || frame >= clip.length) {
-      feedback("首拍位置必须位于原曲波形内。", true);
-      updateAnchor();
-      return;
+  function setDownbeat(second, source = activeSource) {
+    const entry = sources[source];
+    if (!entry) return false;
+    const current = entry.clip;
+    const frame = Math.round(second * current.buffer.sampleRate);
+    if (!Number.isInteger(frame) || frame < 0 || frame >= current.length) {
+      if (source === activeSource) {
+        feedback("首拍位置必须位于对照音频内。", true);
+        updateAnchor();
+      }
+      return false;
     }
-    if (frame === clip.downbeat) return;
-    clip = { ...clip, downbeat: frame };
-    updateAnchor();
-    feedback("");
-    onChange(false);
+    if (frame !== current.downbeat) {
+      entry.clip = { ...current, downbeat: frame };
+      if (source === activeSource) {
+        clip = entry.clip;
+        updateAnchor();
+        feedback("");
+        onChange(false);
+      }
+    } else if (source === activeSource) {
+      updateAnchor();
+    }
+    return true;
   }
 
   async function suggestDownbeat() {
     if (!clip) return;
     const current = clip;
-    const detect = element("reference-detect-downbeat");
     const job = new AbortController();
     downbeatJob = job;
     detect.disabled = true;
@@ -160,10 +193,9 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
 
   function clear() {
     loadRequest += 1;
-    drag = undefined;
-    undoStack.length = 0;
-    if (clip) setClip(undefined);
-    feedback("");
+    delete sources.song;
+    delete sources.recording;
+    selectSource();
   }
 
   function gain() {
@@ -200,14 +232,12 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
         feedback("歌曲超过 10 分钟。", true);
         return;
       }
-      undoStack.length = 0;
-      fileName = file.name;
-      setClip(createReferenceClip(buffer));
-      feedback("");
+      loadSource("song", file.name, createReferenceClip(buffer));
     } catch {
       if (request === loadRequest) feedback("无法解码原曲，请检查文件或改用 WAV。", true);
     }
   });
+  sourcePicker.addEventListener("change", () => selectSource(sourcePicker.value));
   for (const input of [start, end]) input.addEventListener("input", updateSelection);
   downbeat.addEventListener("change", () => setDownbeat(downbeat.valueAsNumber));
   volume.addEventListener("input", () => onGain(gain()));
@@ -255,11 +285,18 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   crop.addEventListener("click", () => edit("crop"));
   remove.addEventListener("click", () => edit("delete"));
   undo.addEventListener("click", () => {
+    const entry = sources[activeSource];
+    const { undoStack } = entry;
     if (undoStack.length === 0) return;
-    setClip(undoStack.pop());
+    entry.clip = undoStack.pop();
+    setClip(entry.clip);
     feedback("已撤销上一次音频编辑。");
   });
-  element("reference-clear").addEventListener("click", clear);
+  element("reference-clear").addEventListener("click", () => {
+    if (activeSource === "song") loadRequest += 1;
+    delete sources[activeSource];
+    selectSource(sources.song ? "song" : sources.recording ? "recording" : undefined);
+  });
   const analyze = element("reference-analyze");
   const model = element("reference-model");
   analyze.addEventListener("click", () => onAnalyze(clip, model.value, model.selectedOptions[0].textContent));
@@ -267,6 +304,16 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
 
   return {
     clear, setDownbeat, get clip() { return clip; },
+    get recordingClip() { return sources.recording?.clip; },
+    setRecording(buffer, firstBeat) {
+      loadRequest += 1;
+      const next = createReferenceClip(buffer);
+      next.downbeat = Math.min(next.length - 1, Math.max(0, Math.round(firstBeat * buffer.sampleRate)));
+      loadSource("recording", "本次录音", next);
+    },
+    showRecording() {
+      if (sources.recording && activeSource !== "recording") selectSource("recording");
+    },
     playback() { return clip ? { clip, gain: gain() } : undefined; },
     analyzing(active) {
       analyze.disabled = active;

@@ -151,7 +151,9 @@ h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 720; letter-s
 .reference-controls { margin-top: 8px; }
 .reference-controls input[type="range"] { width: 92px; }
 #reference-analysis { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; border: 0; }
-#reference-analysis a { padding: 4px; color: var(--flow); }
+#reference-analysis[hidden] { display: none; }
+#reference-analysis a, #voice-recording-reference { color: var(--flow); }
+#reference-analysis a { padding: 4px; }
 .snap { display: inline-flex; align-items: center; gap: 5px; }
 .snap input { accent-color: var(--flow); }
 .timeline-scroll { overflow: auto; }

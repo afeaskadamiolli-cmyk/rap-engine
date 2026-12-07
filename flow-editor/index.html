@@ -50,9 +50,13 @@
           </div>
           <section class="reference-panel" aria-labelledby="reference-title">
             <div class="controls reference-header">
-              <h2 id="reference-title">原曲对照</h2>
+              <h2 id="reference-title">音频对照</h2>
               <label for="voice-song">导入原曲</label>
               <input id="voice-song" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm">
+              <select id="reference-source" aria-label="对照音频来源" hidden>
+                <option value="song">导入的原曲</option>
+                <option value="recording">本次录音</option>
+              </select>
               <output id="reference-status" aria-live="polite"></output>
             </div>
             <div id="reference-editor" hidden>
@@ -61,9 +65,9 @@
                 <output id="reference-duration"></output>
                 <span>拖动进度标定位 · 拖动波形选段 · 绿线为首拍</span>
               </div>
-              <input id="reference-position" class="reference-position" type="range" min="0" max="1" step="any" value="0" aria-label="原曲播放位置">
+              <input id="reference-position" class="reference-position" type="range" min="0" max="1" step="any" value="0" aria-label="对照音频播放位置">
               <div id="reference-waveform" class="reference-waveform">
-                <canvas id="reference-canvas" width="1200" height="104" role="img" aria-label="原曲振幅波形"></canvas>
+                <canvas id="reference-canvas" width="1200" height="104" role="img" aria-label="对照音频波形"></canvas>
                 <div class="reference-selection" aria-hidden="true"></div>
                 <div class="reference-downbeat-marker" aria-hidden="true"></div>
                 <div class="reference-playhead" aria-hidden="true"></div>
@@ -76,11 +80,11 @@
                 <button id="reference-undo" type="button" disabled>撤销音频编辑</button>
               </div>
               <div class="controls reference-controls">
-                <label class="range-label">原曲中的第一拍（秒）<input id="reference-downbeat" type="number" min="0" step="any"></label>
+                <label class="range-label">对照音频中的第一拍（秒）<input id="reference-downbeat" type="number" min="0" step="any"></label>
                 <button id="reference-detect-downbeat" type="button">辅助找首拍</button>
-                <span class="reference-hint">填 0 会从原曲开头播放，填副歌首拍秒数会从该处对照。</span>
-                <label class="snap">原曲音量<input id="reference-volume" type="range" min="0" max="100" value="65"></label>
-                <label class="snap"><input id="reference-mute" type="checkbox">静音原曲</label>
+                <span id="reference-song-hint" class="reference-hint">填 0 会从原曲开头播放，填副歌首拍秒数会从该处对照。</span>
+                <label class="snap">对照音量<input id="reference-volume" type="range" min="0" max="100" value="65"></label>
+                <label class="snap"><input id="reference-mute" type="checkbox">静音对照</label>
                 <fieldset id="reference-analysis">
                   <label for="reference-model">分离模型</label>
                   <select id="reference-model">
@@ -90,7 +94,7 @@
                   <button id="reference-analyze" type="button">从当前原曲分析 Flow</button>
                   <a href="#voice-title">查看 Flow 预览</a>
                 </fieldset>
-                <button id="reference-clear" type="button">移除原曲</button>
+                <button id="reference-clear" type="button">移除当前音频</button>
               </div>
             </div>
           </section>
@@ -181,6 +185,7 @@
               <button id="voice-apply" type="button" disabled>替换 Flow 轨事件</button>
             </div>
             <p id="voice-status" class="empty-selection" role="status"></p>
+            <a id="voice-recording-reference" href="#reference-title" hidden>查看录音波形</a>
             <audio id="voice-recorded-audio" controls preload="metadata" hidden aria-label="试听本次录音"></audio>
             <div id="voice-stem-controls" class="voice-controls" hidden>
               <audio id="voice-stem" controls preload="metadata" aria-label="试听分离的人声"></audio>

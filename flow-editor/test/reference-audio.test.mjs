@@ -21,7 +21,7 @@ test("crop and ripple-delete slice stereo PCM, preserve the source and carry the
   assert.deepEqual(referenceStereo(deleted).map((channel) => [...channel]), [[1, 0, 0, 6, 0], [0, 0, 2, 0, 7]]);
   assert.deepEqual([...referencePeaks(deleted, 2)], [2, 7]);
   assert.deepEqual([...referenceStereo(clip)[0]], [1, 0, -2, 3, 4, 0, 6, 0]);
-  assert.throws(() => editReferenceClip(clip, 0, 2, "delete"), /移除原曲/);
+  assert.throws(() => editReferenceClip(clip, 0, 2, "delete"), /移除当前音频/);
   assert.throws(() => editReferenceClip(clip, 1, 0, "crop"), /选区/);
 });
 
