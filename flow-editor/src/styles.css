@@ -117,6 +117,7 @@ h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 720; letter-s
 .reference-header input { max-width: 100%; }
 #reference-status { color: var(--muted); }
 #reference-status[data-error="true"] { color: #ffb1b1; }
+.reference-hint { color: var(--muted); font-size: 11px; }
 .reference-caption {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
   margin: 10px 0 5px; color: var(--muted); font-size: 12px;

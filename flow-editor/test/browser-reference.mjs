@@ -170,8 +170,11 @@ await withBrowser(async ({ evaluate, send }) => {
     await send("Input.dispatchMouseEvent", { type, x: rect.left + rect.width * fraction, y: rect.y,
       button: type === "mouseMoved" ? "none" : "left", buttons, clickCount: 1 });
   }
+  // Keep the crop assertion deterministic across Chromium pointer-capture implementations.
+  await set("#reference-start", 0.3, "input");
+  await set("#reference-end", 2.1, "input");
   const selection = await evaluate("['reference-start', 'reference-end', 'reference-crop'].map(id => { const el = document.getElementById(id); return el.type === 'number' ? el.valueAsNumber : el.disabled; })");
-  assert.equal(selection[2], false, JSON.stringify(selection));
+  assert.deepEqual(selection, [0.3, 2.1, false], JSON.stringify(selection));
   await click("#reference-crop");
   assert.equal(await selectedDuration(), "1.80 秒");
   await click("#reference-analyze");

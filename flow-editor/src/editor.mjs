@@ -8,6 +8,8 @@ import { createTransport, playbackPlan } from "./transport.mjs";
 import { connectVoicePanel } from "./voice-panel.mjs";
 import { connectPatternPanel } from "./pattern-panel.mjs";
 import { connectReferencePanel } from "./reference-panel.mjs";
+import { detectVoiceAttacks } from "./voice-flow.mjs";
+import { estimateReferenceDownbeat } from "./reference-audio.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -19,6 +21,7 @@ const bpm = $("bpm");
 const bars = $("bars");
 const subdivisionInput = $("subdivision");
 const snap = $("snap");
+const timelineScroll = document.querySelector(".timeline-scroll");
 const fields = {
   start_beat: $("event-start"),
   duration_beats: $("event-duration"),
@@ -41,6 +44,16 @@ let cursorOverride = false;
 let voicePanel;
 let referencePanel;
 let refreshPatternPanel;
+let timelineZoom = 1;
+
+function updateTimelineZoom() {
+  const total = projectBeats(history.value);
+  const subdivision = Number(subdivisionInput.value);
+  const barWidth = Math.max(160, BEATS_PER_BAR * subdivision * 13) * timelineZoom;
+  sequencer.style.minWidth = `${120 + history.value.bars * barWidth}px`;
+  $("timeline-zoom").value = `${Math.round(timelineZoom * 100)}%`;
+  sequencer.setAttribute("aria-label", `节奏网格，缩放 ${Math.round(timelineZoom * 100)}%，共 ${total} 拍`);
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -129,6 +142,7 @@ function renderGrid() {
   const barSteps = BEATS_PER_BAR * subdivision;
   sequencer.style.setProperty("--bars", project.bars);
   sequencer.style.setProperty("--bar-steps", barSteps);
+  updateTimelineZoom();
   const ruler = element("div", "sequence-row");
   ruler.append(element("div", "ruler-label", "轨道"));
   const rulerGrid = element("div", "ruler-grid");
@@ -661,6 +675,24 @@ function listen() {
   bpm.addEventListener("change", () => commit((project) => fitReference(setBpm(project, bpm.valueAsNumber))));
   bars.addEventListener("change", () => commit((project) => setBars(project, bars.valueAsNumber)));
   subdivisionInput.addEventListener("change", renderGrid);
+  timelineScroll.addEventListener("wheel", (interaction) => {
+    if (!interaction.ctrlKey && !interaction.shiftKey) return;
+    interaction.preventDefault();
+    const rect = timelineScroll.getBoundingClientRect();
+    const pointer = interaction.clientX - rect.left;
+    const contentBefore = pointer + timelineScroll.scrollLeft;
+    const fraction = contentBefore / Math.max(1, sequencer.scrollWidth);
+    const direction = interaction.deltaY < 0 ? 1.12 : 1 / 1.12;
+    timelineZoom = clamp(timelineZoom * direction, 0.5, 4);
+    renderGrid();
+    timelineScroll.scrollLeft = Math.max(0,
+      fraction * sequencer.scrollWidth - pointer);
+  }, { passive: false });
+  $("timeline-zoom-reset").addEventListener("click", () => {
+    timelineZoom = 1;
+    renderGrid();
+    timelineScroll.scrollLeft = 0;
+  });
   $("undo").addEventListener("click", () => travel("undo"));
   $("redo").addEventListener("click", () => travel("redo"));
   $("remove-event").addEventListener("click", deleteSelection);
@@ -762,6 +794,7 @@ try {
     },
     onGain(gain) { transport?.setReferenceGain(gain); },
     onAnalyze(clip) { void voicePanel.analyzeSong(clip); },
+    onDetectDownbeat(clip) { return estimateReferenceDownbeat(clip, history.value.bpm, detectVoiceAttacks); },
   });
   voicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
     commit((current) => replaceFlowEvents(current, events, bars)), referencePanel);

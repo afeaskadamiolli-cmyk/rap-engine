@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  createReferenceClip, editReferenceClip, referencePeaks, referencePlaybackEvents, referenceStereo,
+  createReferenceClip, editReferenceClip, estimateReferenceDownbeat, referencePeaks,
+  referencePlaybackEvents, referenceStereo,
 } from "../src/reference-audio.mjs";
 
 function sampleClip() {
@@ -34,4 +35,13 @@ test("reference slices align to the downbeat and the selected beat range across 
     { kind: "reference", second: 0, offset: 1.5, duration: 0.5 },
   ]);
   assert.deepEqual(referencePlaybackEvents(clip, 2, 0.5), []);
+});
+
+test("downbeat assistance chooses the strongest repeating phase at the configured BPM", () => {
+  const clip = sampleClip();
+  const onsets = [0.25, 0.75, 1.25, 1.75, 2.25].map((time, index) => ({
+    time, peak: index === 2 ? 2 : 1,
+  }));
+  assert.equal(estimateReferenceDownbeat(clip, 120, () => onsets), 0.25);
+  assert.throws(() => estimateReferenceDownbeat(clip, 300, () => onsets), /BPM/);
 });

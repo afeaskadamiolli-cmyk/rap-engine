@@ -5,7 +5,7 @@ import {
 
 const maxFileBytes = 64 * 1024 * 1024;
 
-export function connectReferencePanel(element, { onChange, onGain, onAnalyze }) {
+export function connectReferencePanel(element, { onChange, onGain, onAnalyze, onDetectDownbeat }) {
   const player = element("reference-editor");
   const message = element("reference-status");
   const waveform = element("reference-waveform");
@@ -110,6 +110,20 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze }) 
     onChange(false);
   }
 
+  function suggestDownbeat() {
+    try {
+      const second = onDetectDownbeat?.(clip);
+      if (!Number.isFinite(second)) {
+        feedback("没有找到稳定的节拍起点，请手动填写首拍秒数。", true);
+        return;
+      }
+      setDownbeat(second);
+      feedback(`已建议首拍 ${second.toFixed(2)} 秒，可试听后微调。`);
+    } catch (error) {
+      feedback(error.message, true);
+    }
+  }
+
   function clear() {
     loadRequest += 1;
     drag = undefined;
@@ -189,6 +203,7 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze }) 
   element("reference-clear").addEventListener("click", clear);
   const analyze = element("reference-analyze");
   analyze.addEventListener("click", () => onAnalyze(clip));
+  element("reference-detect-downbeat").addEventListener("click", suggestDownbeat);
 
   return {
     clear, setDownbeat, get clip() { return clip; },

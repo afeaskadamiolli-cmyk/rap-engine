@@ -19,7 +19,7 @@
         <div class="workspace-header">
           <div>
             <h1 id="editor-title">Flow Editor</h1>
-            <p class="guidance">左键添加或拖动事件，拖动右缘改时长。右键单击删除，右键拖动框选。点按或拖动标尺定位播放。</p>
+            <p class="guidance">左键添加或拖动事件，拖动右缘改时长。右键单击删除，右键拖动框选。点按或拖动标尺定位播放。按住 Shift 或 Ctrl 滚动时间轴可缩放视图。</p>
           </div>
           <div class="project-controls">
             <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
@@ -76,10 +76,12 @@
               </div>
               <div class="controls reference-controls">
                 <label class="range-label">原曲中的第一拍（秒）<input id="reference-downbeat" type="number" min="0" step="any"></label>
+                <button id="reference-detect-downbeat" type="button">辅助找首拍</button>
+                <span class="reference-hint">填 0 会从原曲开头播放，填副歌首拍秒数会从该处对照。</span>
                 <label class="snap">原曲音量<input id="reference-volume" type="range" min="0" max="100" value="65"></label>
                 <label class="snap"><input id="reference-mute" type="checkbox">静音原曲</label>
                 <fieldset id="reference-analysis">
-                  <button id="reference-analyze" type="button">分离人声</button>
+                  <button id="reference-analyze" type="button">从当前原曲分析 Flow</button>
                   <a href="#voice-title">查看 Flow 预览</a>
                 </fieldset>
                 <button id="reference-clear" type="button">移除原曲</button>
@@ -101,6 +103,8 @@
                 <option value="3">三连音</option>
               </select>
               <label class="snap"><input id="snap" type="checkbox" checked>吸附</label>
+              <output id="timeline-zoom" aria-label="时间轴缩放">100%</output>
+              <button id="timeline-zoom-reset" type="button">重置视图</button>
             </div>
           </div>
           <div class="timeline-scroll" tabindex="0" aria-label="节奏网格">

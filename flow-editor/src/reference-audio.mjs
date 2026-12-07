@@ -1,6 +1,9 @@
 export const REFERENCE_SAMPLE_RATE = 44100;
 export const REFERENCE_MAX_SECONDS = 600;
 
+const beatMinBpm = 40;
+const beatMaxBpm = 240;
+
 export function createReferenceClip(buffer) {
   return {
     buffer,
@@ -71,6 +74,49 @@ export function referenceStereo(clip) {
     }
     return result;
   });
+}
+
+export function referenceMono(clip) {
+  const channels = referenceStereo(clip);
+  const mono = new Float32Array(clip.length);
+  for (let index = 0; index < mono.length; index += 1) {
+    mono[index] = (channels[0][index] + (channels[1]?.[index] ?? channels[0][index])) * 0.5;
+  }
+  return {
+    length: mono.length,
+    sampleRate: clip.buffer.sampleRate,
+    numberOfChannels: 1,
+    getChannelData: () => mono,
+  };
+}
+
+export function estimateReferenceDownbeat(clip, bpm, detectAttacks) {
+  if (!Number.isFinite(bpm) || bpm < beatMinBpm || bpm > beatMaxBpm) {
+    throw new RangeError("BPM 必须介于 40 至 240");
+  }
+  const onsets = detectAttacks(referenceMono(clip), true);
+  if (!onsets.length) return undefined;
+  const period = 60 / bpm;
+  const tolerance = Math.min(0.09, period * 0.18);
+  let best;
+  for (const candidate of onsets.slice(0, 48)) {
+    let score = 0;
+    let matched = 0;
+    for (const onset of onsets) {
+      const distance = Math.abs((onset.time - candidate.time) / period -
+        Math.round((onset.time - candidate.time) / period)) * period;
+      if (distance <= tolerance) {
+        score += Math.max(0.1, onset.peak ?? 0);
+        matched += 1;
+      }
+    }
+    const rank = [matched, score, -candidate.time];
+    if (!best || rank[0] > best.rank[0] || rank[0] === best.rank[0] &&
+      (rank[1] > best.rank[1] || rank[1] === best.rank[1] && rank[2] > best.rank[2])) {
+      best = { time: candidate.time, rank };
+    }
+  }
+  return best?.time;
 }
 
 export function referencePeaks(clip, bins) {

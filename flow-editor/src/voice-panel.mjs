@@ -82,7 +82,11 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     if (uncertain) messages.push(`${uncertain} 拍无法匹配常用细分，保留原始时序`);
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
     if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
-    if (stemUrl) messages.push("已分离整曲人声，应用后工程扩展至 " + pending.bars + " 小节");
+    if (stemUrl) {
+      const sourceSecond = clip.downbeat / clip.buffer.sampleRate + (onsets[0]?.time ?? 0);
+      messages.push(`已使用当前原曲分析，第一声位于 ${sourceSecond.toFixed(2)} 秒`);
+      messages.push("应用后工程扩展至 " + pending.bars + " 小节");
+    }
     if (measures.length > 16) messages.push("表格显示前 16 小节");
     feedback(messages.join("。") + "。");
     apply.disabled = events.length === 0;
