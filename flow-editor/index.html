@@ -92,6 +92,19 @@
             <h2 id="mixer-title">试听音轨</h2>
             <div id="mixer" class="mixer-tracks"></div>
           </section>
+          <section class="detail-panel voice-flow" aria-labelledby="voice-title">
+            <h2 id="voice-title">人声转 Flow</h2>
+            <p class="empty-selection" id="voice-guidance">使用当前工程 BPM。请选一段与节拍对齐的清晰人声录音，最长 3 分钟。</p>
+            <div class="controls voice-controls">
+              <label for="voice-file">本地音频</label>
+              <input id="voice-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" aria-describedby="voice-guidance">
+              <label class="range-label">录音中的第一拍（秒）<input id="voice-downbeat" type="number" step="any" value="0"></label>
+              <label class="snap"><input id="voice-snap" type="checkbox" checked>对齐识别的细分</label>
+              <button id="voice-apply" type="button" disabled>替换 Flow 轨事件</button>
+            </div>
+            <p id="voice-status" class="empty-selection" role="status"></p>
+            <div id="voice-preview" class="voice-preview" hidden></div>
+          </section>
         </div>
       </section>
     </main>

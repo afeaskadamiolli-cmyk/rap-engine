@@ -207,6 +207,14 @@ button:focus-visible, select:focus-visible, input:focus-visible, .timeline-scrol
 .detail-panel .text-field input { width: 100%; }
 .empty-selection { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .mixer { grid-column: 1 / -1; }
+.voice-flow { grid-column: 1 / -1; }
+.voice-controls { margin-top: 12px; }
+.voice-controls input[type="file"] { min-width: 0; max-width: 100%; }
+#voice-status[data-error="true"] { color: #ffb1b1; }
+.voice-preview { margin-top: 10px; overflow-x: auto; }
+.voice-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.voice-preview th, .voice-preview td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.voice-preview thead { color: var(--muted); }
 .mixer-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
 .mixer-track { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
 .mixer-track-name { min-width: 82px; font-size: 12px; }

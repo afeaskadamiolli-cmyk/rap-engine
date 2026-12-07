@@ -1,9 +1,10 @@
 import {
   BEATS_PER_BAR, addEvent, beatsToSeconds, createBlankProject, createProjectHistory,
-  editEvent, projectBeats, removeEvent, setBars, setBpm, setTrackAudio, validateProject,
+  editEvent, projectBeats, removeEvent, replaceFlowEvents, setBars, setBpm, setTrackAudio, validateProject,
 } from "./project.mjs";
 import { trackAudio, voices } from "./sounds.mjs";
 import { createTransport, playbackPlan } from "./transport.mjs";
+import { connectVoicePanel } from "./voice-panel.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -30,6 +31,7 @@ let frame;
 let startingPlayback = false;
 let playbackRequest = 0;
 let range = { start: 0, end: 16, loop: false };
+let refreshVoicePanel;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -163,6 +165,7 @@ function refresh() {
   renderGrid();
   renderSummary();
   renderMixer();
+  refreshVoicePanel?.();
 }
 
 function commit(update) {
@@ -498,6 +501,8 @@ try {
   }
   history = createProjectHistory(project);
   range.end = projectBeats(project);
+  refreshVoicePanel = connectVoicePanel($, () => history.value, (events) =>
+    commit((current) => replaceFlowEvents(current, events)));
   listen();
   refresh();
   renderTransport();
