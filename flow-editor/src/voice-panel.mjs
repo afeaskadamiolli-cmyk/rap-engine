@@ -65,8 +65,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     preview.replaceChildren();
     if (onsets.length === 0) return;
     const project = getProject();
+    const clip = reference.clip;
+    if (!clip) {
+      feedback("请先导入原曲，再分析人声。", true);
+      return;
+    }
     try {
-      const clip = reference.clip;
       const start = stemUrl ? clip.downbeat / clip.buffer.sampleRate : downbeat.valueAsNumber;
       const sourceBars = stemUrl ? Math.ceil((clipDuration(clip) - start) * project.bpm / (60 * BEATS_PER_BAR)) : 0;
       const bars = stemUrl ? Math.max(project.bars, Math.min(MAX_BARS, sourceBars)) : project.bars;
