@@ -9,9 +9,16 @@
     "test:browser": "node test/browser-editor.mjs",
     "test:audio": "node test/browser-audio.mjs",
     "test:transport": "node test/browser-transport.mjs",
-    "test:voice": "node test/browser-voice.mjs"
+    "test:voice": "node test/browser-voice.mjs",
+    "test:voice-models": "node test/browser-voice-models.mjs",
+    "setup:voice-model": "node scripts/install-voice-model.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@audio/neural-separate": "0.7.1",
+    "@echogarden/rnnoise-wasm": "0.2.0",
+    "onnxruntime-node": "1.31.1"
   }
 }

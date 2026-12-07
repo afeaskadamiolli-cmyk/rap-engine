@@ -1,8 +1,11 @@
 import { detectVoiceAttacks, previewVoiceFlow } from "./voice-flow.mjs";
+import { monoBuffer, processLocally, waveBlob } from "./voice-audio.mjs";
+import { BEATS_PER_BAR, MAX_BARS } from "./project.mjs";
 
 const sampleRate = 16_000;
 const maxBytes = 64 * 1024 * 1024;
 const maxSeconds = 180;
+const maxSongSeconds = 600;
 
 function addCell(row, tag, label) {
   const cell = document.createElement(tag);
@@ -37,12 +40,19 @@ export function connectVoicePanel(element, getProject, applyEvents) {
   const record = element("voice-record");
   const stop = element("voice-stop-recording");
   const recordingAudio = element("voice-recorded-audio");
+  const song = element("voice-song");
+  const stemControls = element("voice-stem-controls");
+  const stem = element("voice-stem");
+  const stemStart = element("voice-stem-start");
   let request = 0;
   let onsets = [];
   let pending;
   let recorder;
   let takeUrl;
   let trimmed = false;
+  let stemUrl;
+  let stemLength = 0;
+  let job;
 
   function feedback(text, failed = false) {
     status.textContent = text;
@@ -57,7 +67,11 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     if (onsets.length === 0) return;
     const project = getProject();
     try {
-      pending = previewVoiceFlow(onsets, project, downbeat.valueAsNumber, snap.checked);
+      const start = stemUrl ? stemStart.valueAsNumber : downbeat.valueAsNumber;
+      if (stemUrl && (start < 0 || start >= stemLength)) throw new RangeError("截取起点须位于音频范围内。");
+      const sourceBars = Math.ceil((stemLength - start) * project.bpm / (60 * BEATS_PER_BAR));
+      const bars = stemUrl ? Math.max(project.bars, Math.min(MAX_BARS, sourceBars)) : project.bars;
+      pending = { ...previewVoiceFlow(onsets, { ...project, bars }, start, snap.checked), bars };
     } catch (error) {
       feedback(error.message, true);
       return;
@@ -69,9 +83,11 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     if (uncertain) messages.push(`${uncertain} 拍无法匹配常用细分，保留原始时序`);
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
     if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
+    if (stemUrl) messages.push("已分离整曲人声，应用后工程扩展至 " + pending.bars + " 小节");
+    if (measures.length > 16) messages.push("表格显示前 16 小节");
     feedback(messages.join("。") + "。");
     apply.disabled = events.length === 0;
-    preview.append(previewTable(measures));
+    preview.append(previewTable(measures.slice(0, 16)));
     preview.hidden = false;
   }
 
@@ -82,6 +98,16 @@ export function connectVoicePanel(element, getProject, applyEvents) {
   }
 
   function clearAudio() {
+    job?.abort();
+    if (stemUrl) {
+      stem.pause();
+      stem.removeAttribute("src");
+      stem.load();
+      stemControls.hidden = true;
+      downbeat.disabled = false;
+      URL.revokeObjectURL(stemUrl);
+      stemUrl = undefined;
+    }
     if (!takeUrl) return;
     recordingAudio.pause();
     recordingAudio.removeAttribute("src");
@@ -91,7 +117,7 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     takeUrl = undefined;
   }
 
-  async function analyze(blob, current, fromMicrophone) {
+  async function analyze(blob, current, fromMicrophone, mixedSong = false) {
     if (!blob.size) {
       feedback("没有音频数据，请重新录制或选择文件。", true);
       return;
@@ -102,17 +128,44 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     }
     feedback("正在分析人声…");
     let decoded;
+    const rate = mixedSong ? 44100 : fromMicrophone ? 48000 : sampleRate;
     try {
-      const decoder = new OfflineAudioContext(1, 1, sampleRate);
+      const decoder = new OfflineAudioContext(1, 1, rate);
       decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
     } catch {
       if (current === request) feedback("无法解码音频，请检查文件或转成 WAV 后重试。", true);
       return;
     }
     if (current !== request) return;
-    if (decoded.duration > maxSeconds) {
-      feedback("音频超过 3 分钟，请先裁剪。", true);
+    if (decoded.duration > (mixedSong ? maxSongSeconds : maxSeconds)) {
+      feedback(mixedSong ? "歌曲超过 10 分钟，请先裁剪。" : "音频超过 3 分钟，请先裁剪。", true);
       return;
+    }
+    if (fromMicrophone || mixedSong) {
+      const left = decoded.getChannelData(0);
+      const right = decoded.getChannelData(Math.min(1, decoded.numberOfChannels - 1));
+      const channels = mixedSong ? [left, right] : [left.map((value, index) => (value + right[index]) * 0.5)];
+      const controller = new AbortController();
+      job = controller;
+      feedback(mixedSong ? "正在本机分离人声，完成后可试听和选段。" : "正在本机降噪并识别起音…");
+      try {
+        const samples = await processLocally(mixedSong ? "vocals" : "denoise", channels, controller.signal);
+        if (current !== request) return;
+        decoded = monoBuffer(samples, rate);
+        if (mixedSong) {
+          stemLength = samples.length / rate;
+          stemStart.value = "0";
+          stemUrl = URL.createObjectURL(waveBlob(samples, rate));
+          stem.src = stemUrl;
+          stemControls.hidden = false;
+          downbeat.disabled = true;
+        }
+      } catch (error) {
+        if (current === request) feedback(error.message, true);
+        return;
+      } finally {
+        if (job === controller) job = undefined;
+      }
     }
     onsets = detectVoiceAttacks(decoded, fromMicrophone);
     if (onsets.length === 0) {
@@ -134,10 +187,25 @@ export function connectVoicePanel(element, getProject, applyEvents) {
     feedback("");
     if (picker.files[0]) void analyze(picker.files[0], current, false);
   });
+  song.addEventListener("change", () => {
+    const current = ++request;
+    clearAudio();
+    clearPreview();
+    const file = song.files[0];
+    song.value = "";
+    picker.value = "";
+    if (file) void analyze(file, current, false, true);
+  });
+  stemStart.addEventListener("input", refresh);
+  element("voice-stem-position").addEventListener("click", () => {
+    stemStart.value = String(stem.currentTime);
+    refresh();
+  });
 
   function setRecordingState(state) {
     record.disabled = state !== "idle";
     picker.disabled = state !== "idle";
+    song.disabled = state !== "idle";
     stop.disabled = state !== "recording";
   }
 
@@ -232,7 +300,7 @@ export function connectVoicePanel(element, getProject, applyEvents) {
   apply.addEventListener("click", () => {
     if (!pending?.events.length) return;
     const events = pending.events.map((event) => ({ ...event, id: crypto.randomUUID() }));
-    if (applyEvents(events)) {
+    if (applyEvents(events, pending.bars)) {
       pending = undefined;
       apply.disabled = true;
       feedback(`已写入 ${events.length} 个 Flow 事件。可播放试听、手动编辑或撤销。`);

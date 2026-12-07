@@ -3,7 +3,7 @@ import { trackAudio, voices } from "./sounds.mjs";
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 40;
 export const MAX_BPM = 240;
-export const MAX_BARS = 16;
+export const MAX_BARS = 600;
 
 const instruments = new Set(["kick", "hi_hat", "snare"]);
 const beatTolerance = 1e-9;
@@ -50,7 +50,7 @@ export function validateProject(project) {
     throw new RangeError("工程拍号必须为 4/4");
   }
   if (!Number.isInteger(project.bars) || !validNumber(project.bars, 1, MAX_BARS)) {
-    throw new RangeError("小节数必须为 1 至 16 的整数");
+    throw new RangeError("小节数必须为 1 至 600 的整数");
   }
   if (!Array.isArray(project.tracks) || project.tracks.length === 0) {
     throw new TypeError("工程必须包含轨道");
@@ -127,7 +127,8 @@ export function addEvent(project, trackId, event) {
   return withEvents(project, trackId, (events) => [...events, event]);
 }
 
-export function replaceFlowEvents(project, events) {
+export function replaceFlowEvents(project, events, bars = project.bars) {
+  project = { ...project, bars };
   if (project.tracks.some((track) => track.id === "flow")) {
     return withEvents(project, "flow", () => [...events]);
   }
@@ -138,6 +139,27 @@ export function replaceFlowEvents(project, events) {
 export function editEvent(project, trackId, eventId, changes) {
   return withEvents(project, trackId, (events) => events.map((event) =>
     event.id === eventId ? { ...event, ...changes, id: eventId } : event));
+}
+
+export function moveEvents(project, eventIds, delta) {
+  return updateSelectedEvents(project, eventIds, (event) => ({
+    ...event, start_beat: Math.max(0, event.start_beat + delta),
+  }));
+}
+
+export function removeEvents(project, eventIds) {
+  return updateSelectedEvents(project, eventIds, () => undefined);
+}
+
+function updateSelectedEvents(project, eventIds, update) {
+  const tracks = project.tracks.map((track) => {
+    if (!track.events.some(({ id }) => eventIds.has(id))) return track;
+    const events = track.events.map((event) => eventIds.has(event.id) ? update(event) : event)
+      .filter(Boolean)
+      .sort((first, second) => first.start_beat - second.start_beat);
+    return { ...track, events };
+  });
+  return validateProject({ ...project, tracks });
 }
 
 export function removeEvent(project, trackId, eventId) {

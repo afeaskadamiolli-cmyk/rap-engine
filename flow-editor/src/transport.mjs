@@ -129,10 +129,11 @@ export function createTransport(context, {
   return {
     get state() { return state; },
     position,
-    play(project, range) {
+    play(project, range, from) {
       if (state === "playing") return;
       const fresh = playbackPlan(project, range);
-      const resume = state === "paused" && stoppedAt >= fresh.start && stoppedAt < fresh.end ? stoppedAt : fresh.start;
+      const candidate = from ?? (state === "paused" ? stoppedAt : fresh.start);
+      const resume = candidate >= fresh.start && candidate < fresh.end ? candidate : fresh.start;
       cancelVoices();
       plan = fresh;
       offsetSeconds = beatsToSeconds(resume - plan.start, plan.bpm);

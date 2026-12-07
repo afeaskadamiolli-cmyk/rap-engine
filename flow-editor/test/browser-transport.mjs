@@ -44,6 +44,18 @@ await withBrowser(async ({ evaluate, send }) => {
   })()`);
   const schedules = (from = 0) => evaluate("window.__flowAudio?.schedules.slice(" + from + ") || []");
   const position = () => evaluate("Number.parseFloat(document.querySelector('#sequencer').style.getPropertyValue('--playhead'))");
+  const atBeat = (beat) => evaluate(`(() => {
+    const rect = document.querySelector(".ruler-grid").getBoundingClientRect();
+    return { x: rect.left + rect.width * ${beat} / 16, y: rect.top + rect.height / 2 };
+  })()`);
+  const mouse = (at, type, buttons) => send("Input.dispatchMouseEvent", {
+    ...at, type, buttons, button: type === "mouseMoved" ? "none" : "left", clickCount: 1,
+  });
+  async function seek(start, end = start) {
+    await mouse(await atBeat(start), "mousePressed", 1);
+    if (end !== start) await mouse(await atBeat(end), "mouseMoved", 1);
+    await mouse(await atBeat(end), "mouseReleased", 0);
+  }
 
   await click("#new-project");
   await change("#bpm", 120);
@@ -98,10 +110,39 @@ await withBrowser(async ({ evaluate, send }) => {
   await change("#loop-end", -1);
   const invalid = await evaluate("document.querySelector('#error').textContent");
   assert.match(invalid, /试听选区/);
+
+  await click("#new-project");
+  await change("#bpm", 120);
+  for (const step of [0, 4, 8, 12, 16]) await click('[data-track="kick"] [data-step="' + step + '"]');
+  const seekStart = (await schedules()).length;
+  await seek(2);
+  assert.equal(await position(), 12.5);
+  await click("#play");
+  await poll(async () => (await schedules(seekStart)).length === 1, "play from clicked ruler cursor");
+  await seek(2, 4);
+  await poll(async () => (await schedules(seekStart)).length === 2, "playing ruler seek restarted playback");
+  assert.equal((await schedules(seekStart))[0].stopped, true);
+  const currentPosition = await position();
+  assert.ok(currentPosition >= 25 && currentPosition < 28, String(currentPosition));
+  await click("#stop");
+  assert.equal(await position(), 0);
+  await change("#loop-end", 2);
+  await click("#loop");
+  await seek(1);
+  assert.equal(await position(), 6.25);
+  const loopStart = (await schedules()).length;
+  await click("#play");
+  await poll(async () => (await schedules(loopStart)).length >= 3, "loop uses original start after seek");
+  const loopTimes = (await schedules(loopStart)).slice(0, 3).map(({ when }) => when);
+  assert.ok(Math.abs(loopTimes[1] - loopTimes[0] - 0.5) < 0.01);
+  assert.ok(Math.abs(loopTimes[2] - loopTimes[1] - 0.5) < 0.01);
+  await click("#stop");
+
   console.log(JSON.stringify({
     selectedBeats: [0, 2], repeatSeconds: initial[2].when - initial[0].when,
     playheadExpectedPercent: expectedPercent, pausedPosition, resume: true, stopPosition: 0,
     stopCancelledPending: true, editedBpm: 60, editedHatCount: edited.length, mutedKickCount: 0,
     invalidLoopFeedback: invalid,
+    rulerClickBeat: 2, playingRulerDragBeat: 4, loopSeekBeat: 1, loopTimes,
   }, null, 2));
 });

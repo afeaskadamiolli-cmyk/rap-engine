@@ -43,12 +43,22 @@ export function detectVoiceAttacks(buffer, percussive = false) {
   const sorted = levels.slice().sort();
   const floor = sorted[Math.floor(sorted.length * 0.15)] ?? 0;
   const peak = sorted.at(-1) ?? 0;
-  const gate = Math.max(silenceFloor, Math.min(floor * 2.8, peak * 0.22), peak * 0.035);
+  // A fixed relative gate turns continuous room noise into repeated attacks.
+  const baselineGate = percussive
+    ? Math.max(silenceFloor, floor * 2.8, peak * 0.035)
+    : Math.max(silenceFloor, Math.min(floor * 2.8, peak * 0.22), peak * 0.035);
+  let gate = baselineGate;
+  const noiseWindow = Math.round(0.09 / frameTime);
   const onsets = [];
   let quietFrames = Infinity;
   let lastOnset = -Infinity;
   let previousPeak = 0;
   for (let frame = 0; frame < levels.length; frame += 1) {
+    if (percussive && frame % 8 === 0) {
+      const neighborhood = levels.slice(Math.max(0, frame - noiseWindow), frame + noiseWindow + 1).sort();
+      const localFloor = neighborhood[Math.floor(neighborhood.length * 0.15)];
+      gate = Math.max(baselineGate, Math.min(localFloor * 2.5, peak * 0.13));
+    }
     const time = frame * frameTime;
     const level = levels[frame];
     if (level < gate) {

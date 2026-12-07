@@ -1,6 +1,7 @@
 import {
   BEATS_PER_BAR, addEvent, beatsToSeconds, createBlankProject, createProjectHistory,
-  editEvent, projectBeats, removeEvent, replaceFlowEvents, setBars, setBpm, setTrackAudio, validateProject,
+  editEvent, MAX_BPM, MIN_BPM, moveEvents, projectBeats, removeEvent, removeEvents, replaceFlowEvents,
+  setBars, setBpm, setTrackAudio, validateProject,
 } from "./project.mjs";
 import { trackAudio, voices } from "./sounds.mjs";
 import { createTransport, playbackPlan } from "./transport.mjs";
@@ -23,14 +24,18 @@ const fields = {
   text: $("event-text"),
 };
 let history;
-let selection;
+let selection = new Set();
 let drag;
+let marquee;
+let rulerDrag;
 let context;
 let transport;
 let frame;
 let startingPlayback = false;
 let playbackRequest = 0;
 let range = { start: 0, end: 16, loop: false };
+let cursor = 0;
+let cursorOverride = false;
 let refreshVoicePanel;
 
 function element(tag, className, text) {
@@ -41,8 +46,11 @@ function element(tag, className, text) {
 }
 
 function selectedEvent() {
-  return history.value.tracks.find((track) => track.id === selection?.trackId)
-    ?.events.find((event) => event.id === selection.eventId);
+  if (selection.size !== 1) return undefined;
+  for (const track of history.value.tracks) {
+    const event = track.events.find(({ id }) => selection.has(id));
+    if (event) return { trackId: track.id, event };
+  }
 }
 
 function save() {
@@ -56,10 +64,13 @@ function save() {
 }
 
 function renderInspector() {
-  const event = selectedEvent();
-  $("selection-help").hidden = Boolean(event);
-  $("event-fields").hidden = !event;
-  if (!event) return;
+  const current = selectedEvent();
+  $("selection-help").hidden = Boolean(current);
+  $("selection-help").textContent = selection.size > 1 ? `已选中 ${selection.size} 个事件。` : "在时间轴选择一个事件。";
+  $("remove-selected").hidden = selection.size < 2;
+  $("event-fields").hidden = !current;
+  if (!current) return;
+  const { event } = current;
   for (const [key, input] of Object.entries(fields)) input.value = event[key] ?? "";
 }
 
@@ -88,7 +99,7 @@ function makeNote(name, event, lane) {
   note.style.setProperty("--note-lane", lane);
   note.setAttribute("aria-label", name + "，第 " + event.start_beat + " 拍，力度 " + event.velocity +
     (event.text ? "，" + event.text : ""));
-  note.setAttribute("aria-pressed", String(event.id === selection?.eventId));
+  note.setAttribute("aria-pressed", String(selection.has(event.id)));
   note.style.setProperty("--note-strength", String(0.33 + 0.67 * event.velocity / 127));
   positionNote(note, event.start_beat, event.duration_beats);
   note.append(element("span", "note-text", event.text || ""), element("span", "note-handle"));
@@ -117,6 +128,11 @@ function renderGrid() {
   const ruler = element("div", "sequence-row");
   ruler.append(element("div", "ruler-label", "轨道"));
   const rulerGrid = element("div", "ruler-grid");
+  rulerGrid.tabIndex = 0;
+  rulerGrid.setAttribute("role", "slider");
+  rulerGrid.setAttribute("aria-label", "播放位置（拍）");
+  rulerGrid.setAttribute("aria-valuemin", "0");
+  rulerGrid.setAttribute("aria-valuemax", String(projectBeats(project)));
   for (let bar = 0; bar < project.bars; bar += 1) {
     const label = element("div", "ruler-bar");
     label.append(element("strong", "bar-number", String(bar + 1).padStart(2, "0")));
@@ -162,6 +178,8 @@ function renderGrid() {
 }
 
 function refresh() {
+  selection = new Set(history.value.tracks.flatMap(({ events }) =>
+    events.filter(({ id }) => selection.has(id)).map(({ id }) => id)));
   renderGrid();
   renderSummary();
   renderMixer();
@@ -190,18 +208,24 @@ function updateRangeAfterEdit(previous, current) {
   const newEnd = projectBeats(current);
   if (range.end === oldEnd || range.end > newEnd) range.end = newEnd;
   if (range.end - range.start < 0.125) range.start = 0;
-  stopPlayback();
+  if (cursorOverride) {
+    cursor = boundedCursor(cursor);
+    haltPlayback(cursor);
+  } else {
+    stopPlayback();
+  }
   renderTransport();
 }
 
 function updatePlayhead() {
-  const beat = transport?.position() ?? range.start;
+  const beat = transport?.position() ?? cursor;
   const total = projectBeats(history.value);
   sequencer.style.setProperty("--playhead", (100 * beat / total) + "%");
   sequencer.style.setProperty("--range-start", (100 * range.start / total) + "%");
   sequencer.style.setProperty("--range-length", (100 * (range.end - range.start) / total) + "%");
   const bar = Math.min(total - 1e-6, Math.round(beat * 100) / 100);
   $("playback-position").value = (Math.floor(bar / BEATS_PER_BAR) + 1) + "." + (Math.floor(bar % BEATS_PER_BAR) + 1);
+  sequencer.querySelector(".ruler-grid")?.setAttribute("aria-valuenow", String(Number(beat.toFixed(3))));
 }
 
 function renderTransport() {
@@ -226,11 +250,29 @@ function reflectPlayback() {
   }
 }
 
-function stopPlayback() {
+function haltPlayback(beat) {
   playbackRequest += 1;
   startingPlayback = false;
-  transport?.stop(range.start);
+  transport?.stop(beat);
   renderTransport();
+}
+
+function stopPlayback() {
+  cursor = range.start;
+  cursorOverride = false;
+  haltPlayback(cursor);
+}
+
+function boundedCursor(beat) {
+  const start = range.loop ? range.start : 0;
+  const end = range.loop ? range.end : projectBeats(history.value);
+  return clamp(beat, start, end - 0.000001);
+}
+
+function seek(beat) {
+  cursor = boundedCursor(beat);
+  cursorOverride = true;
+  haltPlayback(cursor);
 }
 
 async function play() {
@@ -243,7 +285,10 @@ async function play() {
     await context.resume();
     if (request !== playbackRequest) return;
     transport ??= createTransport(context, { onChange: reflectPlayback });
-    transport.play(history.value, range);
+    const from = transport.state === "paused" ? transport.position() : cursorOverride ? cursor : undefined;
+    const outsideSelection = from !== undefined && (from < range.start || from >= range.end);
+    const activeRange = outsideSelection ? { start: 0, end: projectBeats(history.value), loop: false } : range;
+    transport.play(history.value, activeRange, from);
     error.textContent = "";
   } catch (unavailable) {
     error.textContent = "试听启动失败。 " + unavailable.message;
@@ -318,21 +363,22 @@ function renderMixer() {
   }
 }
 
-function select(trackId, eventId) {
-  selection = { trackId, eventId };
+function select(eventIds) {
+  selection = new Set(eventIds);
   for (const note of sequencer.querySelectorAll(".note")) {
-    note.setAttribute("aria-pressed", String(note.dataset.eventId === eventId));
+    note.setAttribute("aria-pressed", String(selection.has(note.dataset.eventId)));
   }
   renderInspector();
 }
 
 function moveSelection(project, changes) {
-  return editEvent(project, selection.trackId, selection.eventId, changes);
+  const { trackId, event } = selectedEvent();
+  return editEvent(project, trackId, event.id, changes);
 }
 
 function deleteSelection() {
-  if (!selectedEvent()) return;
-  commit((project) => removeEvent(project, selection.trackId, selection.eventId));
+  if (!selection.size) return;
+  commit((project) => removeEvents(project, selection));
 }
 
 function clamp(number, min, max) {
@@ -348,13 +394,43 @@ function snapBeat(beat) {
   return snap.checked ? Math.round(beat * subdivision) / subdivision : Number(beat.toFixed(6));
 }
 
+function rulerBeat(ruler, clientX) {
+  const rect = ruler.getBoundingClientRect();
+  return snapBeat(clamp((clientX - rect.left) / rect.width, 0, 1) * projectBeats(history.value));
+}
+
+function moveMarquee(interaction) {
+  const bounds = sequencer.getBoundingClientRect();
+  const x = clamp(interaction.clientX - bounds.left, 0, bounds.width);
+  const y = clamp(interaction.clientY - bounds.top, 0, bounds.height);
+  const left = Math.min(x, marquee.x);
+  const top = Math.min(y, marquee.y);
+  const right = Math.max(x, marquee.x);
+  const bottom = Math.max(y, marquee.y);
+  if (!marquee.box && Math.hypot(x - marquee.x, y - marquee.y) < 4) return;
+  if (!marquee.box) {
+    marquee.box = element("div", "selection-box");
+    marquee.box.setAttribute("aria-hidden", "true");
+    sequencer.append(marquee.box);
+  }
+  Object.assign(marquee.box.style, {
+    left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`,
+  });
+  const matches = [...sequencer.querySelectorAll(".note")].filter((note) => {
+    const rect = note.getBoundingClientRect();
+    return rect.left < bounds.left + right && rect.right > bounds.left + left &&
+      rect.top < bounds.top + bottom && rect.bottom > bounds.top + top;
+  });
+  select(matches.map((note) => note.dataset.eventId));
+}
+
 sequencer.addEventListener("click", (interaction) => {
   if (interaction.button !== 0) return;
   const row = interaction.target.closest("[data-track]");
   if (!row) return;
   const note = interaction.target.closest(".note");
   if (note) {
-    select(row.dataset.track, note.dataset.eventId);
+    if (!selection.has(note.dataset.eventId)) select([note.dataset.eventId]);
     return;
   }
   const cell = interaction.target.closest(".cell");
@@ -366,7 +442,7 @@ sequencer.addEventListener("click", (interaction) => {
     : Number(cell.dataset.step) * stepSize();
   const start = clamp(position, 0, total - 0.015625);
   const id = crypto.randomUUID();
-  select(row.dataset.track, id);
+  select([id]);
   if (commit((project) => addEvent(project, row.dataset.track, {
     id, start_beat: start, duration_beats: Math.min(stepSize(), total - start), velocity: 100,
   }))) {
@@ -375,60 +451,121 @@ sequencer.addEventListener("click", (interaction) => {
 });
 
 sequencer.addEventListener("contextmenu", (interaction) => {
-  const note = interaction.target.closest(".note");
-  if (!note || interaction.button !== 2) return;
-  interaction.preventDefault();
-  if (drag) return;
-  const { track } = note.closest("[data-track]").dataset;
-  commit((project) => removeEvent(project, track, note.dataset.eventId));
+  if (interaction.button === 2 && (marquee || interaction.target.closest(".step-grid"))) interaction.preventDefault();
 });
 
 sequencer.addEventListener("pointerdown", (interaction) => {
+  if (drag || marquee || rulerDrag) return;
+  const ruler = interaction.target.closest(".ruler-grid");
+  if (ruler && interaction.button === 0) {
+    ruler.focus({ preventScroll: true });
+    rulerDrag = { pointerId: interaction.pointerId, ruler, playing: transport?.state === "playing" || startingPlayback };
+    ruler.setPointerCapture(interaction.pointerId);
+    seek(rulerBeat(ruler, interaction.clientX));
+    return;
+  }
   const note = interaction.target.closest(".note");
-  if (!note || interaction.button !== 0 || drag) return;
-  const row = note.closest("[data-track]");
-  select(row.dataset.track, note.dataset.eventId);
-  const event = selectedEvent();
-  const grid = note.closest(".step-grid");
+  const grid = interaction.target.closest(".step-grid");
+  if (!grid) return;
+  const { track } = grid.closest("[data-track]").dataset;
+  if (interaction.button === 2) {
+    const bounds = sequencer.getBoundingClientRect();
+    marquee = {
+      pointerId: interaction.pointerId, initiator: selection,
+      x: interaction.clientX - bounds.left, y: interaction.clientY - bounds.top,
+      eventId: note?.dataset.eventId, track,
+    };
+    sequencer.focus({ preventScroll: true });
+    sequencer.setPointerCapture(interaction.pointerId);
+    return;
+  }
+  if (!note || interaction.button !== 0) return;
+  const eventId = note.dataset.eventId;
+  const resize = Boolean(interaction.target.closest(".note-handle"));
+  if (resize || !selection.has(eventId)) select([eventId]);
+  const event = history.value.tracks.find(({ id }) => id === track).events.find(({ id }) => id === eventId);
+  const notes = new Map([...sequencer.querySelectorAll('.note[aria-pressed="true"]')]
+    .map((item) => [item.dataset.eventId, item]));
+  const events = history.value.tracks.flatMap((item) => item.events.filter(({ id }) => notes.has(id)));
   drag = {
-    note, event, grid, trackId: row.dataset.track, pointerId: interaction.pointerId, x: interaction.clientX,
+    note, event, events, notes, grid, track, pointerId: interaction.pointerId, x: interaction.clientX,
     width: grid.getBoundingClientRect().width,
     scroll: $("sequencer").parentElement.scrollLeft,
-    resize: Boolean(interaction.target.closest(".note-handle")),
+    firstBeat: Math.min(...events.map((item) => item.start_beat)),
+    lastBeat: Math.max(...events.map((item) => item.start_beat + item.duration_beats)),
+    resize,
   };
   grid.setPointerCapture(interaction.pointerId);
 });
 
 sequencer.addEventListener("pointermove", (interaction) => {
+  if (marquee?.pointerId === interaction.pointerId) {
+    moveMarquee(interaction);
+    return;
+  }
   if (drag?.pointerId !== interaction.pointerId) return;
   const pixels = interaction.clientX - drag.x + $("sequencer").parentElement.scrollLeft - drag.scroll;
-  if (!drag.changes && Math.abs(pixels) < 3) return;
+  if (drag.delta === undefined && drag.duration === undefined && Math.abs(pixels) < 3) return;
   const total = projectBeats(history.value);
   const delta = pixels * total / drag.width;
   const { start_beat: start, duration_beats: duration } = drag.event;
   const minLength = 0.015625;
   if (drag.resize) {
-    const newEnd = clamp(snapBeat(start + duration + delta), start + minLength, total);
-    drag.changes = { duration_beats: newEnd - start };
-  } else {
-    drag.changes = { start_beat: clamp(snapBeat(start + delta), 0, total - duration) };
+    const newEnd = clamp(snapBeat(start + duration + delta), Math.min(start + minLength, total), total);
+    drag.duration = newEnd - start;
+    positionNote(drag.note, start, drag.duration);
+    return;
   }
-  positionNote(drag.note, drag.changes.start_beat ?? start, drag.changes.duration_beats ?? duration);
+  drag.delta = clamp(snapBeat(start + delta) - start, -drag.firstBeat, total - drag.lastBeat);
+  for (const event of drag.events) positionNote(drag.notes.get(event.id), event.start_beat + drag.delta, event.duration_beats);
 });
 
 function finishDrag(interaction) {
+  const completed = interaction.type === "pointerup";
+  if (marquee?.pointerId === interaction.pointerId) {
+    const { box, initiator, eventId, track } = marquee;
+    marquee = undefined;
+    if (sequencer.hasPointerCapture(interaction.pointerId)) sequencer.releasePointerCapture(interaction.pointerId);
+    box?.remove();
+    if (!completed) select(initiator);
+    else if (!box && eventId) commit((project) => removeEvent(project, track, eventId));
+    else if (!box) select([]);
+    return;
+  }
   if (drag?.pointerId !== interaction.pointerId) return;
-  const { changes, event, grid, trackId } = drag;
+  const { delta, duration, event, events, grid, track } = drag;
   drag = undefined;
   if (grid.hasPointerCapture(interaction.pointerId)) grid.releasePointerCapture(interaction.pointerId);
-  if (!changes) return;
-  if (interaction.type === "pointerup") commit((project) => editEvent(project, trackId, event.id, changes));
-  else renderGrid();
+  if (!completed) renderGrid();
+  else if (duration !== undefined && duration !== event.duration_beats) {
+    commit((project) => editEvent(project, track, event.id, { duration_beats: duration }));
+  } else if (delta) commit((project) => moveEvents(project, new Set(events.map(({ id }) => id)), delta));
 }
 
 sequencer.addEventListener("pointerup", finishDrag);
 sequencer.addEventListener("pointercancel", finishDrag);
 sequencer.addEventListener("lostpointercapture", finishDrag);
+sequencer.tabIndex = -1;
+
+window.addEventListener("pointermove", (interaction) => {
+  if (rulerDrag?.pointerId === interaction.pointerId) seek(rulerBeat(rulerDrag.ruler, interaction.clientX));
+});
+
+function finishRulerDrag(interaction) {
+  if (rulerDrag?.pointerId !== interaction.pointerId) return;
+  const { ruler, playing } = rulerDrag;
+  rulerDrag = undefined;
+  if (ruler.hasPointerCapture(interaction.pointerId)) ruler.releasePointerCapture(interaction.pointerId);
+  if (interaction.type === "pointerup") seek(rulerBeat(ruler, interaction.clientX));
+  if (playing) play();
+}
+
+window.addEventListener("pointerup", finishRulerDrag);
+window.addEventListener("pointercancel", finishRulerDrag);
+window.addEventListener("blur", () => {
+  if (!rulerDrag) return;
+  finishRulerDrag({ pointerId: rulerDrag.pointerId, type: "blur" });
+});
 
 function travel(action) {
   const previous = history.value;
@@ -437,6 +574,77 @@ function travel(action) {
   error.textContent = "";
   save();
   refresh();
+}
+
+function listenTapTempo() {
+  const toggle = $("tap-tempo");
+  const panel = $("tap-tempo-mode");
+  const output = $("tap-tempo-status");
+  const apply = $("tap-tempo-apply");
+  let taps = [];
+  let measured;
+
+  function reset() {
+    taps = [];
+    measured = undefined;
+    apply.disabled = true;
+    output.value = "至少敲击三次。";
+  }
+
+  function close() {
+    panel.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.focus();
+  }
+
+  toggle.addEventListener("click", () => {
+    if (!panel.hidden) {
+      close();
+      return;
+    }
+    reset();
+    panel.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    panel.focus();
+  });
+  $("tap-tempo-reset").addEventListener("click", () => {
+    reset();
+    panel.focus();
+  });
+  apply.addEventListener("click", () => {
+    if (measured !== undefined && commit((project) => setBpm(project, measured))) close();
+  });
+  panel.addEventListener("keydown", (interaction) => {
+    if (interaction.key === "Escape") {
+      interaction.preventDefault();
+      close();
+      return;
+    }
+    if (interaction.code !== "Space" || interaction.target !== panel) return;
+    interaction.preventDefault();
+    if (interaction.repeat) return;
+    const time = interaction.timeStamp;
+    if (time - (taps.at(-1) ?? time) > 2000) reset();
+    taps.push(time);
+    if (taps.length > 7) taps.shift();
+    if (taps.length < 3) {
+      output.value = `已敲击 ${taps.length} 次。`;
+      return;
+    }
+    const intervals = taps.slice(1).map((time, index) => time - taps[index]).sort((first, second) => first - second);
+    const middle = Math.floor(intervals.length / 2);
+    const typical = (intervals[middle] + intervals[Math.floor((intervals.length - 1) / 2)]) / 2;
+    const measuredBpm = Math.round(600_000 / typical) / 10;
+    if (measuredBpm < MIN_BPM || measuredBpm > MAX_BPM || !Number.isFinite(measuredBpm)) {
+      measured = undefined;
+      apply.disabled = true;
+      output.value = "测得速度超出 40–240 BPM，可重测。";
+      return;
+    }
+    measured = measuredBpm;
+    apply.disabled = false;
+    output.value = `${measured} BPM`;
+  });
 }
 
 function listen() {
@@ -450,6 +658,7 @@ function listen() {
   $("undo").addEventListener("click", () => travel("undo"));
   $("redo").addEventListener("click", () => travel("redo"));
   $("remove-event").addEventListener("click", deleteSelection);
+  $("remove-selected").addEventListener("click", deleteSelection);
   for (const [key, input] of Object.entries(fields)) {
     input.addEventListener("change", () => {
       if (!selectedEvent()) return;
@@ -458,7 +667,8 @@ function listen() {
     });
   }
   $("new-project").addEventListener("click", () => {
-    selection = undefined;
+    selection.clear();
+    cursorOverride = false;
     commit(createBlankProject);
   });
   const picker = $("project-file");
@@ -469,7 +679,8 @@ function listen() {
     if (!file) return;
     try {
       const loaded = validateProject(JSON.parse(await file.text()));
-      selection = undefined;
+      selection.clear();
+      cursorOverride = false;
       commit(() => loaded);
     } catch (invalid) {
       error.textContent = "导入失败。 " + invalid.message;
@@ -486,7 +697,8 @@ function listen() {
   });
   document.addEventListener("keydown", (interaction) => {
     if (interaction.target.closest("input,select,textarea")) return;
-    if (interaction.key === "Delete" && selectedEvent()) {
+    if (interaction.target.closest("#tap-tempo-mode")) return;
+    if (interaction.key === "Delete" && selection.size) {
       interaction.preventDefault();
       deleteSelection();
     }
@@ -495,6 +707,17 @@ function listen() {
       travel(interaction.shiftKey ? "redo" : "undo");
     }
   });
+  sequencer.addEventListener("keydown", (interaction) => {
+    if (!interaction.target.closest(".ruler-grid")) return;
+    const forward = interaction.key === "ArrowRight" || interaction.key === "ArrowUp";
+    const backward = interaction.key === "ArrowLeft" || interaction.key === "ArrowDown";
+    if (!forward && !backward) return;
+    interaction.preventDefault();
+    const restart = transport?.state === "playing" || startingPlayback;
+    seek((transport?.position() ?? cursor) + (forward ? stepSize() : -stepSize()));
+    if (restart) play();
+  });
+  listenTapTempo();
 }
 
 try {
@@ -512,8 +735,8 @@ try {
   }
   history = createProjectHistory(project);
   range.end = projectBeats(project);
-  refreshVoicePanel = connectVoicePanel($, () => history.value, (events) =>
-    commit((current) => replaceFlowEvents(current, events)));
+  refreshVoicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
+    commit((current) => replaceFlowEvents(current, events, bars)));
   listen();
   refresh();
   renderTransport();
