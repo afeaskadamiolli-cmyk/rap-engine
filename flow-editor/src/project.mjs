@@ -127,6 +127,14 @@ export function addEvent(project, trackId, event) {
   return withEvents(project, trackId, (events) => [...events, event]);
 }
 
+export function replaceFlowEvents(project, events) {
+  if (project.tracks.some((track) => track.id === "flow")) {
+    return withEvents(project, "flow", () => [...events]);
+  }
+  const track = { id: "flow", instrument: "hi_hat", events: [...events] };
+  return validateProject({ ...project, tracks: [...project.tracks, track] });
+}
+
 export function editEvent(project, trackId, eventId, changes) {
   return withEvents(project, trackId, (events) => events.map((event) =>
     event.id === eventId ? { ...event, ...changes, id: eventId } : event));

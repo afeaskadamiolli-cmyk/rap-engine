@@ -8,7 +8,8 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser-editor.mjs",
     "test:audio": "node test/browser-audio.mjs",
-    "test:transport": "node test/browser-transport.mjs"
+    "test:transport": "node test/browser-transport.mjs",
+    "test:voice": "node test/browser-voice.mjs"
   },
   "engines": {
     "node": ">=22"

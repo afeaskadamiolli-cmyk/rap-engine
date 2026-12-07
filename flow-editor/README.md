@@ -13,11 +13,14 @@ npm start
 - 每次编辑自动保存至当前浏览器。可撤销和重做最近 50 步。点击「导出 JSON」可保存工程文件，点击「导入 JSON」可打开文件。[编辑示例](examples/editing-demo.json)
 - 点击「播放」试听 Kick 和 Hi-hat，设置起止拍并勾选「循环」可重复试听选区。暂停后点击「播放」可从暂停处继续，停止时指针回到选区起点。
 - 在「试听音轨」单独调节音量、静音和音色。修改工程后，下一次播放使用更新后的事件与配置。Hi-hat 表达事件起点，事件时长用来记录 Flow。
+- 在「人声转 Flow」选择本地录音。按当前工程 BPM 识别起点，必要时填写录音中第一拍所在的秒数。先查看逐拍的八分、三连音、十六分和休止，再点「替换 Flow 轨事件」。原有 Flow 可通过一次撤销恢复。取消「对齐识别的细分」可保留检测到的起点时序。
+- 人声分析在浏览器内进行。录音支持浏览器可解码的音频，单个文件最长 3 分钟，最大 64 MiB。识别基于发声和重音的变化，适合节拍稳定、清晰的干声。实际说唱中的连读、弱音、噪声或伴奏可能导致漏检或误检，写入后可试听和手动修正。
 
 ```powershell
 npm test
 npm run test:browser -- ../reports/flow/f2-editor.png
 npm run test:transport
+npm run test:voice
 npm run test:audio -- ../reports/flow
 npm run test:audio -- ../reports/flow --long
 ```
