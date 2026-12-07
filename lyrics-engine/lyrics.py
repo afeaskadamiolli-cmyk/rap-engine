@@ -29,6 +29,7 @@ def add_provider_options(command):
     command.add_argument("--temperature", type=float)
     command.add_argument("--max-tokens", type=int)
     command.add_argument("--reasoning-effort", choices=("none", "minimal", "low", "medium", "high", "xhigh"))
+    command.add_argument("--json-output", action="store_true", help="为支持的 Chat Completions 端点启用 JSON 输出")
     command.add_argument("--responses-stream", action="store_true", help="请求 Responses 的 SSE 流")
     command.add_argument("--timeout", type=float, default=60)
 

@@ -127,6 +127,10 @@ class ChatCompletionsProvider(HttpProvider):
             "temperature": 0.7 if args.temperature is None else args.temperature,
             "max_tokens": 2400 if args.max_tokens is None else args.max_tokens,
         }
+        if args.reasoning_effort is not None:
+            self.params["reasoning_effort"] = args.reasoning_effort
+        if args.json_output:
+            self.params["response_format"] = {"type": "json_object"}
 
     def complete(self, messages, task):
         raw, _ = self.post({"model": self.model, "messages": messages, **self.params})
@@ -223,6 +227,8 @@ class ResponsesProvider(HttpProvider):
 
 
 def provider_from_args(args):
+    if args.json_output and args.provider != "chat-completions":
+        raise ValueError("--json-output 仅用于 Chat Completions")
     if args.provider == "mock":
         return MockProvider()
     if args.provider == "responses":

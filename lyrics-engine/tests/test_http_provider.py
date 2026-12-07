@@ -57,6 +57,17 @@ def provider(address, kind="responses", extras=()):
 class HttpProviderTests(unittest.TestCase):
     task = Task("ideas", "旧地铁的通风口", candidates=1)
 
+    def test_chat_completions_passes_explicit_reasoning_and_json_options(self):
+        reply = json.dumps({"choices": [{"message": {"content": OUTPUT}, "finish_reason": "stop"}]})
+        with serve(reply) as (address, captured):
+            result = run_task(self.task, provider(address, "chat-completions", [
+                "--reasoning-effort", "none", "--json-output",
+            ]))
+        self.assertEqual(captured["path"], "/v1/chat/completions")
+        self.assertEqual(captured["body"]["reasoning_effort"], "none")
+        self.assertEqual(captured["body"]["response_format"], {"type": "json_object"})
+        self.assertEqual(result["status"], "ok")
+
     def test_responses_json_sends_expected_fields_and_keeps_usage(self):
         payload = {
             "status": "completed", "model": "gpt-6.2-sol-fixture", "usage": {"input_tokens": 51, "output_tokens": 21},
