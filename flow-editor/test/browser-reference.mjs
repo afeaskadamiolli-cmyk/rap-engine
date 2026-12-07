@@ -101,7 +101,7 @@ await withBrowser(async ({ evaluate, send }) => {
     return evaluate("(() => { const input = document.querySelector(" + JSON.stringify(selector) +
       "); input.value = " + JSON.stringify(value) + "; input.dispatchEvent(new Event(" + JSON.stringify(event) + ")); })()");
   }
-  const position = () => evaluate("document.querySelector('#reference-waveform').style.getPropertyValue('--reference-playhead')");
+  const position = () => evaluate("document.querySelector('.reference-playhead').style.getPropertyValue('--reference-playhead')");
   const selectedDuration = () => evaluate("document.querySelector('#reference-duration').value");
   const readProbe = () => evaluate("window.referenceProbe");
   await click("#new-project");
@@ -115,8 +115,24 @@ await withBrowser(async ({ evaluate, send }) => {
   await poll(() => evaluate("!document.querySelector('#reference-editor').hidden"), "waveform");
   assert.equal(await selectedDuration(), "3.00 秒");
   assert.equal(await evaluate("window.referenceConversion === undefined"), true);
-  assert.equal(await evaluate("document.querySelector('#reference-canvas').getContext('2d').getImageData(100, 47, 1, 1).data[3] > 0"), true);
+  await poll(() => evaluate("document.querySelector('#reference-canvas').getContext('2d').getImageData(100, 47, 1, 1).data[3] > 0"), "background waveform");
   await set("#reference-downbeat", 0.25);
+  const dragPlayhead = async (second) => {
+    const points = await evaluate(`(() => {
+      const wave = document.querySelector('#reference-waveform');
+      wave.scrollIntoView({ block: 'center' });
+      const box = wave.getBoundingClientRect();
+      const line = wave.querySelector('.reference-playhead').getBoundingClientRect();
+      return { initial: line.left + 1, target: box.left + box.width * ${second} / 3, y: line.top + 30 };
+    })()`);
+    for (const [type, x, buttons] of [["mousePressed", points.initial, 1], ["mouseMoved", points.target, 1], ["mouseReleased", points.target, 0]]) {
+      await send("Input.dispatchMouseEvent", { type, x, y: points.y, button: "left", buttons, clickCount: 1 });
+    }
+  };
+  await dragPlayhead(0.75);
+  const rulerBeat = () => evaluate("Number(document.querySelector('.ruler-grid').getAttribute('aria-valuenow'))");
+  assert.ok(Math.abs(await rulerBeat() - 1) < 0.02);
+  assert.ok(Math.abs(await evaluate("document.querySelector('#reference-position').valueAsNumber") - 0.75) < 0.005);
   await set("#loop-end", 2);
   await click("#loop");
   await click("#play");
@@ -146,6 +162,12 @@ await withBrowser(async ({ evaluate, send }) => {
   await poll(async () => (await readProbe()).sources.filter((source) => source.channels === 2).length > beforeSeek, "seek restarts reference playback");
   const seekSources = (await readProbe()).sources.filter((source) => source.channels === 2);
   assert.ok(Math.abs(seekSources[beforeSeek].args[1] - 0.75) < 0.01);
+  const beforeWaveSeek = seekSources.length;
+  // The upper progress control and ruler both use the original's 0.25 second offset.
+  await set("#reference-position", 1, "input");
+  await poll(async () => (await readProbe()).sources.filter((source) => source.channels === 2).length > beforeWaveSeek, "reference control restarts playback");
+  const waveSources = (await readProbe()).sources.filter((source) => source.channels === 2);
+  assert.ok(Math.abs(waveSources[beforeWaveSeek].args[1] - 1) < 0.01);
   await click("#stop");
   assert.equal(await position(), 0.25 / 3 * 100 + "%");
 
@@ -187,6 +209,6 @@ await withBrowser(async ({ evaluate, send }) => {
   await click("#reference-clear");
   assert.equal(await evaluate("document.querySelector('#reference-editor').hidden"), true);
   console.log(JSON.stringify({ graphChannelOnsets: 4, drumMinusReferenceMilliseconds: timingMs,
-    loop: true, pauseResumeStop: true, seek: true, muteDuringPlayback: true,
+    loop: true, pauseResumeStop: true, seek: true, waveformPlayheadDrag: true, referenceSeekDuringPlayback: true, muteDuringPlayback: true,
     waveDrag: true, crop: true, deleteUndo: true, conversionFrames: conversion.frames }));
 });

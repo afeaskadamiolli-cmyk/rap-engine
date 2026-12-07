@@ -12,7 +12,27 @@ const noise = Float32Array.from({ length: 48000 * 2 }, (_, index) => {
   return 0.025 * Math.sin(index / 80) + 0.02 * (noiseState / 2 ** 32 - 0.5);
 });
 
-await withBrowser(async ({ evaluate }) => {
+await withBrowser(async ({ evaluate, send }) => {
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    const NativeAudio = window.AudioContext;
+    window.AudioContext = class extends NativeAudio {
+      constructor() {
+        super();
+        const hatStarts = window.hatStarts = [];
+        this.createBufferSource = () => {
+          const source = NativeAudio.prototype.createBufferSource.call(this);
+          const start = source.start.bind(source);
+          source.start = (...args) => {
+            if (Math.abs(source.buffer.duration - 0.044) < 0.001) hatStarts.push(args[0]);
+            start(...args);
+          };
+          return source;
+        };
+      }
+    };
+  ` });
+  await send("Page.reload");
+  await poll(() => evaluate("Boolean(document.querySelector('.cell'))"), "Flow editor");
   const noiseResult = await evaluate("(async () => {" +
     "const { monoBuffer, processLocally } = await import('/src/voice-audio.mjs');" +
     "const { detectVoiceAttacks } = await import('/src/voice-flow.mjs');" +
@@ -40,18 +60,27 @@ await withBrowser(async ({ evaluate }) => {
     return evaluate("!document.querySelector('#voice-apply').disabled");
   }, "SCNet song analysis", 45_000);
   assert.equal(await evaluate("document.querySelector('#voice-stem-controls').hidden"), false);
+  assert.equal(await evaluate("document.querySelector('#voice-snap').checked"), false);
+  const previewHits = await evaluate(`Array.from(document.querySelectorAll('.voice-hit-count'), element =>
+    Number(element.textContent.match(/\\d+/)[0])).reduce((sum, hits) => sum + hits, 0)`);
+  assert.equal(previewHits, starts.length);
   await evaluate("document.querySelector('#voice-apply').click()");
   const project = await evaluate("JSON.parse(localStorage.getItem('rapengine.flow.project.v1'))");
   const events = project.tracks.find(({ id }) => id === "flow").events;
   assert.equal(project.bars, 5);
-  const expected = starts.map((start) => start * 2);
-  const matched = expected.filter((beat) => events.some((event) => Math.abs(event.start_beat - beat) <= 0.1));
-  assert.ok(matched.length >= 6, "separated vocal hits " + JSON.stringify(events.map(({ start_beat }) => start_beat)));
+  assert.equal(events.length, starts.length);
+  const errors = events.map(({ start_beat }, index) => Math.abs(start_beat / 2 - starts[index]));
+  assert.ok(errors.every((seconds) => seconds < 0.02), JSON.stringify(errors));
   assert.ok(events.some((event) => event.start_beat >= 16), "whole song extends past the original project");
+  await evaluate("document.querySelector('#play').click()", { userGesture: true });
+  await poll(() => evaluate("window.hatStarts?.length >= 8"), "one scheduled Hi-hat per onset", 15_000);
+  assert.equal(await evaluate("window.hatStarts.length"), starts.length);
+  await evaluate("document.querySelector('#stop').click()");
   await evaluate("document.querySelector('#undo').click()");
   const restored = await evaluate("JSON.parse(localStorage.getItem('rapengine.flow.project.v1'))");
   assert.equal(restored.bars, 5);
   assert.equal(restored.tracks.find(({ id }) => id === "flow").events.length, 17);
-  console.log(JSON.stringify({ noiseResult, bars: project.bars, expectedHits: expected.length, matchedHits: matched.length,
-    estimatedHits: events.length, lastBeat: events.at(-1).start_beat, undo: true }));
+  console.log(JSON.stringify({ noiseResult, bars: project.bars, expectedHits: starts.length, matchedHits: events.length,
+    previewHits, scheduledHiHats: events.length, maxOnsetErrorMs: Math.max(...errors) * 1000,
+    lastBeat: events.at(-1).start_beat, undo: true }));
 });

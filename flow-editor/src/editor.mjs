@@ -1,5 +1,5 @@
 import {
-  BEATS_PER_BAR, addEvent, beatsToSeconds, createBlankProject, createProjectHistory,
+  BEATS_PER_BAR, addEvent, beatsToSeconds, secondsToBeats, createBlankProject, createProjectHistory,
   editEvent, MAX_BARS, MAX_BPM, MIN_BPM, moveEvents, projectBeats, removeEvent, removeEvents, replaceFlowEvents,
   setBars, setBpm, setTrackAudio, validateProject,
 } from "./project.mjs";
@@ -8,8 +8,8 @@ import { createTransport, playbackPlan } from "./transport.mjs";
 import { connectVoicePanel } from "./voice-panel.mjs";
 import { connectPatternPanel } from "./pattern-panel.mjs";
 import { connectReferencePanel } from "./reference-panel.mjs";
-import { detectVoiceAttacks } from "./voice-flow.mjs";
-import { estimateReferenceDownbeat } from "./reference-audio.mjs";
+import { analyzeAudio } from "./voice-audio.mjs";
+import { referenceStereo } from "./reference-audio.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -33,6 +33,7 @@ let selection = new Set();
 let drag;
 let marquee;
 let rulerDrag;
+let referenceSeek;
 let context;
 let transport;
 let frame;
@@ -45,14 +46,27 @@ let voicePanel;
 let referencePanel;
 let refreshPatternPanel;
 let timelineZoom = 1;
+let gridLayout;
+let rulerGrid;
+let trackRows = new Map();
+let playheads = [];
 
 function updateTimelineZoom() {
-  const total = projectBeats(history.value);
   const subdivision = Number(subdivisionInput.value);
   const barWidth = Math.max(160, BEATS_PER_BAR * subdivision * 13) * timelineZoom;
   sequencer.style.minWidth = `${120 + history.value.bars * barWidth}px`;
   $("timeline-zoom").value = `${Math.round(timelineZoom * 100)}%`;
-  sequencer.setAttribute("aria-label", `节奏网格，缩放 ${Math.round(timelineZoom * 100)}%，共 ${total} 拍`);
+}
+
+function zoomTimeline(scale, clientX) {
+  if (scale === timelineZoom || drag || marquee || rulerDrag) return;
+  const before = rulerGrid.getBoundingClientRect();
+  const scroll = timelineScroll.getBoundingClientRect();
+  const anchor = Math.max(scroll.left + 120, clientX);
+  const fraction = clamp((anchor - before.left) / before.width, 0, 1);
+  timelineZoom = scale;
+  updateTimelineZoom();
+  timelineScroll.scrollLeft += fraction * (rulerGrid.getBoundingClientRect().width - before.width);
 }
 
 function element(tag, className, text) {
@@ -136,16 +150,14 @@ function makeBar(count, start, trackName, subdivision) {
   return bar;
 }
 
-function renderGrid() {
-  const project = history.value;
-  const subdivision = Number(subdivisionInput.value);
+function buildGrid(project, subdivision) {
   const barSteps = BEATS_PER_BAR * subdivision;
   sequencer.style.setProperty("--bars", project.bars);
   sequencer.style.setProperty("--bar-steps", barSteps);
   updateTimelineZoom();
   const ruler = element("div", "sequence-row");
   ruler.append(element("div", "ruler-label", "轨道"));
-  const rulerGrid = element("div", "ruler-grid");
+  rulerGrid = element("div", "ruler-grid");
   rulerGrid.tabIndex = 0;
   rulerGrid.setAttribute("role", "slider");
   rulerGrid.setAttribute("aria-label", "播放位置（拍）");
@@ -160,9 +172,12 @@ function renderGrid() {
     rulerGrid.append(label);
   }
   rulerGrid.append(element("div", "playback-range"));
-  rulerGrid.append(element("div", "playhead"));
+  playheads = [element("div", "playhead")];
+  rulerGrid.append(playheads[0]);
   ruler.append(rulerGrid);
-  sequencer.replaceChildren(ruler);
+  const rows = document.createDocumentFragment();
+  rows.append(ruler);
+  trackRows = new Map();
 
   for (const track of project.tracks) {
     const trackName = track.id === "flow" ? "Flow" : names[track.instrument];
@@ -178,30 +193,57 @@ function renderGrid() {
       grid.append(makeBar(barSteps, bar * barSteps, trackName, subdivision));
     }
     const notes = element("div", "notes");
+    const playhead = element("div", "playhead");
+    playheads.push(playhead);
+    grid.append(notes, playhead);
+    row.append(grid);
+    rows.append(row);
+    trackRows.set(track.id, { trackName, notes, grid });
+  }
+  sequencer.replaceChildren(rows);
+}
+
+function renderGrid(force = false) {
+  const project = history.value;
+  const subdivision = Number(subdivisionInput.value);
+  const layout = JSON.stringify([project.bars, subdivision, project.tracks.map(({ id, instrument }) => [id, instrument])]);
+  if (gridLayout !== layout) {
+    buildGrid(project, subdivision);
+    gridLayout = layout;
+  }
+  for (const track of project.tracks) {
+    const row = trackRows.get(track.id);
+    if (!force && row.events === track.events) continue;
+    const { trackName, notes, grid } = row;
+    const next = document.createDocumentFragment();
     const laneEnds = [];
     const chronological = [...track.events].sort((a, b) => a.start_beat - b.start_beat);
     for (const event of chronological) {
       const available = laneEnds.findIndex((end) => end <= event.start_beat);
       const lane = available < 0 ? laneEnds.length : available;
       laneEnds[lane] = event.start_beat + event.duration_beats;
-      notes.append(makeNote(trackName, event, lane));
+      next.append(makeNote(trackName, event, lane));
     }
+    notes.replaceChildren(next);
     grid.style.setProperty("--note-lanes", Math.max(1, laneEnds.length));
-    grid.append(notes);
-    grid.append(element("div", "playhead"));
-    row.append(grid);
-    sequencer.append(row);
+    row.events = track.events;
   }
   updatePlayhead();
 }
 
-function refresh() {
+function refresh(previous) {
   selection = new Set(history.value.tracks.flatMap(({ events }) =>
     events.filter(({ id }) => selection.has(id)).map(({ id }) => id)));
   renderGrid();
   renderSummary();
-  renderMixer();
-  voicePanel?.refresh();
+  const tracks = history.value.tracks;
+  if (tracks.length !== previous?.tracks.length || tracks.some((track, index) => {
+    const before = previous.tracks[index];
+    return track.id !== before.id || track.instrument !== before.instrument || track.audio !== before.audio;
+  })) renderMixer();
+  const flowCount = (project) => project.tracks.find(({ id }) => id === "flow")?.events.length;
+  if (!previous || previous.bpm !== history.value.bpm || previous.bars !== history.value.bars ||
+    flowCount(previous) !== flowCount(history.value)) voicePanel?.refresh();
   refreshPatternPanel?.();
 }
 
@@ -213,11 +255,11 @@ function commit(update) {
     updateRangeAfterEdit(previous, project);
     error.textContent = "";
     save();
-    refresh();
+    refresh(previous);
     return true;
   } catch (invalid) {
     error.textContent = invalid.message;
-    refresh();
+    renderSummary();
     return false;
   }
 }
@@ -233,19 +275,19 @@ function updateRangeAfterEdit(previous, current) {
   } else {
     stopPlayback();
   }
-  renderTransport();
 }
 
 function updatePlayhead() {
   const beat = transport?.position() ?? cursor;
   const total = projectBeats(history.value);
   referencePanel?.position(beatsToSeconds(beat, history.value.bpm));
-  sequencer.style.setProperty("--playhead", (100 * beat / total) + "%");
-  sequencer.style.setProperty("--range-start", (100 * range.start / total) + "%");
-  sequencer.style.setProperty("--range-length", (100 * (range.end - range.start) / total) + "%");
+  const position = (100 * beat / total) + "%";
+  for (const head of playheads) head.style.setProperty("--playhead", position);
   const bar = Math.min(total - 1e-6, Math.round(beat * 100) / 100);
-  $("playback-position").value = (Math.floor(bar / BEATS_PER_BAR) + 1) + "." + (Math.floor(bar % BEATS_PER_BAR) + 1);
-  sequencer.querySelector(".ruler-grid")?.setAttribute("aria-valuenow", String(Number(beat.toFixed(3))));
+  const label = (Math.floor(bar / BEATS_PER_BAR) + 1) + "." + (Math.floor(bar % BEATS_PER_BAR) + 1);
+  if ($("playback-position").value !== label) $("playback-position").value = label;
+  const spokenPosition = String(Number(beat.toFixed(2)));
+  if (rulerGrid?.getAttribute("aria-valuenow") !== spokenPosition) rulerGrid?.setAttribute("aria-valuenow", spokenPosition);
 }
 
 function renderTransport() {
@@ -255,6 +297,9 @@ function renderTransport() {
   $("stop").disabled = !startingPlayback && state === "stopped";
   $("loop-start").value = range.start;
   $("loop-end").value = range.end;
+  const total = projectBeats(history.value);
+  sequencer.style.setProperty("--range-start", (100 * range.start / total) + "%");
+  sequencer.style.setProperty("--range-length", (100 * (range.end - range.start) / total) + "%");
   updatePlayhead();
 }
 
@@ -273,8 +318,8 @@ function reflectPlayback() {
 function haltPlayback(beat) {
   playbackRequest += 1;
   startingPlayback = false;
-  transport?.stop(beat);
-  renderTransport();
+  if (transport) transport.stop(beat);
+  else renderTransport();
 }
 
 function stopPlayback() {
@@ -293,6 +338,17 @@ function seek(beat) {
   cursor = boundedCursor(beat);
   cursorOverride = true;
   haltPlayback(cursor);
+}
+
+function seekFromReference(second) {
+  referenceSeek ??= { resume: transport?.state === "playing" || startingPlayback };
+  seek(secondsToBeats(Math.max(0, second), history.value.bpm));
+}
+
+function finishReferenceSeek(restart = true) {
+  const resume = referenceSeek?.resume;
+  referenceSeek = undefined;
+  if (resume && restart) void play();
 }
 
 async function play() {
@@ -556,7 +612,7 @@ function finishDrag(interaction) {
   const { delta, duration, event, events, grid, track } = drag;
   drag = undefined;
   if (grid.hasPointerCapture(interaction.pointerId)) grid.releasePointerCapture(interaction.pointerId);
-  if (!completed) renderGrid();
+  if (!completed) renderGrid(true);
   else if (duration !== undefined && duration !== event.duration_beats) {
     commit((project) => editEvent(project, track, event.id, { duration_beats: duration }));
   } else if (delta) commit((project) => moveEvents(project, new Set(events.map(({ id }) => id)), delta));
@@ -593,7 +649,7 @@ function travel(action) {
   updateRangeAfterEdit(previous, history.value);
   error.textContent = "";
   save();
-  refresh();
+  refresh(previous);
 }
 
 function listenTapTempo() {
@@ -674,23 +730,18 @@ function listen() {
   for (const id of ["loop", "loop-start", "loop-end"]) $(id).addEventListener("change", changeRange);
   bpm.addEventListener("change", () => commit((project) => fitReference(setBpm(project, bpm.valueAsNumber))));
   bars.addEventListener("change", () => commit((project) => setBars(project, bars.valueAsNumber)));
-  subdivisionInput.addEventListener("change", renderGrid);
+  subdivisionInput.addEventListener("change", () => renderGrid());
   timelineScroll.addEventListener("wheel", (interaction) => {
     if (!interaction.ctrlKey && !interaction.shiftKey) return;
     interaction.preventDefault();
-    const rect = timelineScroll.getBoundingClientRect();
-    const pointer = interaction.clientX - rect.left;
-    const contentBefore = pointer + timelineScroll.scrollLeft;
-    const fraction = contentBefore / Math.max(1, sequencer.scrollWidth);
-    const direction = interaction.deltaY < 0 ? 1.12 : 1 / 1.12;
-    timelineZoom = clamp(timelineZoom * direction, 0.5, 4);
-    renderGrid();
-    timelineScroll.scrollLeft = Math.max(0,
-      fraction * sequencer.scrollWidth - pointer);
+    const delta = interaction.deltaY || interaction.deltaX;
+    if (!delta) return;
+    const direction = delta < 0 ? 1.12 : 1 / 1.12;
+    zoomTimeline(clamp(timelineZoom * direction, 0.5, 4), interaction.clientX);
   }, { passive: false });
   $("timeline-zoom-reset").addEventListener("click", () => {
     timelineZoom = 1;
-    renderGrid();
+    updateTimelineZoom();
     timelineScroll.scrollLeft = 0;
   });
   $("undo").addEventListener("click", () => travel("undo"));
@@ -794,7 +845,15 @@ try {
     },
     onGain(gain) { transport?.setReferenceGain(gain); },
     onAnalyze(clip) { void voicePanel.analyzeSong(clip); },
-    onDetectDownbeat(clip) { return estimateReferenceDownbeat(clip, history.value.bpm, detectVoiceAttacks); },
+    onSeek: seekFromReference,
+    onSeekEnd: finishReferenceSeek,
+    async onDetectDownbeat(clip, signal) {
+      const startingBpm = history.value.bpm;
+      const { second } = await analyzeAudio("downbeat", referenceStereo(clip, true), clip.buffer.sampleRate,
+        { bpm: startingBpm, signal });
+      if (startingBpm !== history.value.bpm) throw new Error("BPM 已改变，请重新查找首拍。");
+      return second;
+    },
   });
   voicePanel = connectVoicePanel($, () => history.value, (events, bars) =>
     commit((current) => replaceFlowEvents(current, events, bars)), referencePanel);

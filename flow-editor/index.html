@@ -59,8 +59,9 @@
               <div class="reference-caption">
                 <strong id="reference-name"></strong>
                 <output id="reference-duration"></output>
-                <span>拖动波形选段 · 绿线为首拍</span>
+                <span>拖动进度标定位 · 拖动波形选段 · 绿线为首拍</span>
               </div>
+              <input id="reference-position" class="reference-position" type="range" min="0" max="1" step="any" value="0" aria-label="原曲播放位置">
               <div id="reference-waveform" class="reference-waveform">
                 <canvas id="reference-canvas" width="1200" height="104" role="img" aria-label="原曲振幅波形"></canvas>
                 <div class="reference-selection" aria-hidden="true"></div>
@@ -172,6 +173,9 @@
             <div id="voice-stem-controls" class="voice-controls" hidden>
               <audio id="voice-stem" controls preload="metadata" aria-label="试听分离的人声"></audio>
               <button id="voice-stem-position" type="button">将试听位置设为首拍</button>
+            </div>
+            <div id="voice-preview-controls" class="controls voice-controls" hidden>
+              <label class="range-label">从第 <input id="voice-preview-bar" type="number" min="1" step="1" value="1"> 小节查看</label>
             </div>
             <div id="voice-preview" class="voice-preview" hidden></div>
           </section>

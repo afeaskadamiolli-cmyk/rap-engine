@@ -43,7 +43,7 @@ await withBrowser(async ({ evaluate, send }) => {
     input.dispatchEvent(new Event("change"));
   })()`);
   const schedules = (from = 0) => evaluate("window.__flowAudio?.schedules.slice(" + from + ") || []");
-  const position = () => evaluate("Number.parseFloat(document.querySelector('#sequencer').style.getPropertyValue('--playhead'))");
+  const position = () => evaluate("Number.parseFloat(document.querySelector('.ruler-grid .playhead').style.getPropertyValue('--playhead'))");
   const atBeat = (beat) => evaluate(`(() => {
     const rect = document.querySelector(".ruler-grid").getBoundingClientRect();
     return { x: rect.left + rect.width * ${beat} / 16, y: rect.top + rect.height / 2 };

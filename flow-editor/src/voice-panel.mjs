@@ -1,5 +1,5 @@
-import { detectVoiceAttacks, previewVoiceFlow } from "./voice-flow.mjs";
-import { monoBuffer, processLocally, waveBlob } from "./voice-audio.mjs";
+import { previewVoiceFlow } from "./voice-flow.mjs";
+import { analyzeAudio, monoBuffer, processLocally } from "./voice-audio.mjs";
 import { BEATS_PER_BAR, MAX_BARS } from "./project.mjs";
 import { clipDuration, referenceStereo, REFERENCE_SAMPLE_RATE } from "./reference-audio.mjs";
 
@@ -14,7 +14,7 @@ function addCell(row, tag, label) {
   return cell;
 }
 
-function previewTable(measures) {
+function previewTable(measures, counts, firstBar) {
   const table = document.createElement("table");
   table.setAttribute("aria-label", "按拍识别的节奏");
   const headers = table.createTHead().insertRow();
@@ -24,8 +24,16 @@ function previewTable(measures) {
   const body = table.createTBody();
   measures.forEach((measure, index) => {
     const row = body.insertRow();
-    addCell(row, "th", index + 1).scope = "row";
-    for (const label of measure) addCell(row, "td", label);
+    addCell(row, "th", firstBar + index + 1).scope = "row";
+    measure.forEach((label, beat) => {
+      const cell = addCell(row, "td", label);
+      if (counts) {
+        const count = document.createElement("small");
+        count.className = "voice-hit-count";
+        count.textContent = ` · ${counts[index * BEATS_PER_BAR + beat]} 声`;
+        cell.append(count);
+      }
+    });
   });
   return table;
 }
@@ -43,6 +51,8 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   const song = element("voice-song");
   const stemControls = element("voice-stem-controls");
   const stem = element("voice-stem");
+  const previewBar = element("voice-preview-bar");
+  const previewControls = element("voice-preview-controls");
   let request = 0;
   let onsets = [];
   let pending;
@@ -52,6 +62,19 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
   let stemUrl;
   let analyzingSong = false;
   let job;
+  let recordingSnap;
+
+  function showPreview() {
+    const { measures, hitCounts } = pending;
+    const lastPage = Math.max(1, measures.length - 15);
+    previewBar.max = String(lastPage);
+    const first = Math.min(lastPage - 1, Math.max(0, Math.round(previewBar.valueAsNumber || 1) - 1));
+    previewBar.value = String(first + 1);
+    previewControls.hidden = !stemUrl || measures.length <= 16;
+    preview.replaceChildren(previewTable(measures.slice(first, first + 16),
+      stemUrl ? hitCounts.slice(first * BEATS_PER_BAR, (first + 16) * BEATS_PER_BAR) : undefined, first));
+    preview.hidden = false;
+  }
 
   function feedback(text, failed = false) {
     status.textContent = text;
@@ -62,11 +85,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     pending = undefined;
     apply.disabled = true;
     preview.hidden = true;
+    previewControls.hidden = true;
     preview.replaceChildren();
     if (onsets.length === 0) return;
     const project = getProject();
     const clip = reference.clip;
-    if (!clip) {
+    if (stemUrl && !clip) {
       feedback("请先导入原曲，再分析人声。", true);
       return;
     }
@@ -74,12 +98,12 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
       const start = stemUrl ? clip.downbeat / clip.buffer.sampleRate : downbeat.valueAsNumber;
       const sourceBars = stemUrl ? Math.ceil((clipDuration(clip) - start) * project.bpm / (60 * BEATS_PER_BAR)) : 0;
       const bars = stemUrl ? Math.max(project.bars, Math.min(MAX_BARS, sourceBars)) : project.bars;
-      pending = { ...previewVoiceFlow(onsets, { ...project, bars }, start, snap.checked), bars };
+      pending = { ...previewVoiceFlow(onsets, { ...project, bars }, start, snap.checked, { strictStart: Boolean(stemUrl) }), bars };
     } catch (error) {
       feedback(error.message, true);
       return;
     }
-    const { measures, events, outOfRange, uncertain } = pending;
+    const { events, outOfRange, uncertain } = pending;
     const existing = project.tracks.find((track) => track.id === "flow")?.events.length ?? 0;
     const messages = [`${project.bpm} BPM · 工程内 ${events.length} 个推测起点`];
     if (outOfRange) messages.push(`${outOfRange} 个起点超出工程范围`);
@@ -87,20 +111,19 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     if (existing && events.length) messages.push(`应用将替换 Flow 轨的 ${existing} 个事件，可撤销`);
     if (trimmed) messages.push("已对齐录音第一声，可手动调整首拍");
     if (stemUrl) {
-      const sourceSecond = clip.downbeat / clip.buffer.sampleRate + (onsets[0]?.time ?? 0);
-      messages.push(`已使用当前原曲分析，第一声位于 ${sourceSecond.toFixed(2)} 秒`);
-      messages.push("应用后工程扩展至 " + pending.bars + " 小节");
+      messages.push(`首个检测起点位于当前原曲 ${onsets[0].time.toFixed(2)} 秒`);
+      if (pending.bars > project.bars) messages.push(`应用后工程扩展至 ${pending.bars} 小节`);
     }
-    if (measures.length > 16) messages.push("表格显示前 16 小节");
+    if (!stemUrl && pending.measures.length > 16) messages.push("表格显示前 16 小节");
     feedback(messages.join("。") + "。");
     apply.disabled = events.length === 0;
-    preview.append(previewTable(measures.slice(0, 16)));
-    preview.hidden = false;
+    showPreview();
   }
 
   function clearPreview() {
     onsets = [];
     trimmed = false;
+    previewBar.value = "1";
     refresh();
   }
 
@@ -114,6 +137,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
       stem.load();
       stemControls.hidden = true;
       downbeat.disabled = false;
+      snap.checked = recordingSnap;
       URL.revokeObjectURL(stemUrl);
       stemUrl = undefined;
     }
@@ -168,7 +192,19 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
         if (job === controller) job = undefined;
       }
     }
-    onsets = detectVoiceAttacks(decoded, fromMicrophone);
+    const controller = new AbortController();
+    job = controller;
+    try {
+      const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index).slice());
+      const result = await analyzeAudio(fromMicrophone ? "microphone" : "voice", channels, rate, { signal: controller.signal });
+      if (current !== request) return;
+      onsets = result.onsets;
+    } catch (error) {
+      if (current === request) feedback(error.message, true);
+      return;
+    } finally {
+      if (job === controller) job = undefined;
+    }
     if (onsets.length === 0) {
       feedback("没有检测到清晰的发声起点。请检查录音音量或重新录制。", true);
       return;
@@ -201,12 +237,21 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     try {
       const samples = await processLocally("vocals", referenceStereo(clip), controller.signal);
       if (current !== request) return;
-      stemUrl = URL.createObjectURL(waveBlob(samples, REFERENCE_SAMPLE_RATE));
+      feedback("正在后台检测人声起点…");
+      const { onsets: detected, wav } = await analyzeAudio("rap", [samples], REFERENCE_SAMPLE_RATE, { signal: controller.signal });
+      if (current !== request) return;
+      stemUrl = URL.createObjectURL(wav);
       stem.src = stemUrl;
       stemControls.hidden = false;
       downbeat.disabled = true;
-      onsets = detectVoiceAttacks(monoBuffer(samples, REFERENCE_SAMPLE_RATE));
-      if (onsets.length) refresh();
+      recordingSnap = snap.checked;
+      snap.checked = false;
+      onsets = detected;
+      if (onsets.length) {
+        const firstBeat = Math.max(0, (onsets[0].time - reference.clip.downbeat / REFERENCE_SAMPLE_RATE) * getProject().bpm / 60);
+        previewBar.value = String(Math.floor(firstBeat / BEATS_PER_BAR) + 1);
+        refresh();
+      }
       else feedback("没有检测到清晰的发声起点。", true);
     } catch (error) {
       if (current === request) feedback(error.message, true);
@@ -322,6 +367,7 @@ export function connectVoicePanel(element, getProject, applyEvents, reference) {
     refresh();
   });
   snap.addEventListener("change", refresh);
+  previewBar.addEventListener("change", () => { if (pending) showPreview(); });
   apply.addEventListener("click", () => {
     if (!pending?.events.length) return;
     const events = pending.events.map((event) => ({ ...event, id: crypto.randomUUID() }));

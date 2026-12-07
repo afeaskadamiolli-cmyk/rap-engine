@@ -59,12 +59,12 @@ export function editReferenceClip(clip, start, end, operation) {
   return { ...clip, regions, length, downbeat };
 }
 
-export function referenceStereo(clip) {
+export function referenceStereo(clip, copy = false) {
   return [0, Math.min(1, clip.buffer.numberOfChannels - 1)].map((channel) => {
     const samples = clip.buffer.getChannelData(channel);
     if (clip.regions.length === 1) {
       const [{ from, to }] = clip.regions;
-      return samples.subarray(from, to);
+      return copy ? samples.slice(from, to) : samples.subarray(from, to);
     }
     const result = new Float32Array(clip.length);
     let cursor = 0;

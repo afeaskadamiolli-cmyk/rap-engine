@@ -122,7 +122,7 @@ function classifyBeat(onsets, beat, tolerance) {
   return best ?? { label: "自由节奏", slots: null, positions: onsets };
 }
 
-export function previewVoiceFlow(onsets, project, downbeatSeconds, snapToGrid) {
+export function previewVoiceFlow(onsets, project, downbeatSeconds, snapToGrid, { strictStart = false } = {}) {
   if (!Number.isFinite(downbeatSeconds)) throw new RangeError("请输入有效的第一拍位置。");
   const totalBeats = projectBeats(project);
   const tolerance = Math.min(0.085, secondsToBeats(0.04, project.bpm));
@@ -134,7 +134,7 @@ export function previewVoiceFlow(onsets, project, downbeatSeconds, snapToGrid) {
     const time = typeof onset === "number" ? onset : onset.time;
     const relativeTime = time - downbeatSeconds;
     const rawBeat = Math.sign(relativeTime) * secondsToBeats(Math.abs(relativeTime), project.bpm);
-    if (rawBeat < -tolerance || rawBeat >= totalBeats) {
+    if (rawBeat < (strictStart ? 0 : -tolerance) || rawBeat >= totalBeats) {
       outOfRange += 1;
       continue;
     }
@@ -163,5 +163,5 @@ export function previewVoiceFlow(onsets, project, downbeatSeconds, snapToGrid) {
   for (let index = 0; index < classified.length; index += BEATS_PER_BAR) {
     measures.push(classified.slice(index, index + BEATS_PER_BAR).map(({ label }) => label));
   }
-  return { events, measures, outOfRange, uncertain };
+  return { events, measures, hitCounts: beats.map((positions) => positions.length), outOfRange, uncertain };
 }

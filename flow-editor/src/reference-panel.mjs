@@ -1,14 +1,17 @@
 import {
-  clipDuration, createReferenceClip, editReferenceClip, referencePeaks, referenceSelection,
+  clipDuration, createReferenceClip, editReferenceClip, referenceSelection, referenceStereo,
   REFERENCE_MAX_SECONDS, REFERENCE_SAMPLE_RATE,
 } from "./reference-audio.mjs";
+import { analyzeAudio } from "./voice-audio.mjs";
 
 const maxFileBytes = 64 * 1024 * 1024;
 
-export function connectReferencePanel(element, { onChange, onGain, onAnalyze, onDetectDownbeat }) {
+export function connectReferencePanel(element, { onChange, onGain, onAnalyze, onDetectDownbeat, onSeek, onSeekEnd }) {
   const player = element("reference-editor");
   const message = element("reference-status");
   const waveform = element("reference-waveform");
+  const playhead = waveform.querySelector(".reference-playhead");
+  const position = element("reference-position");
   const canvas = element("reference-canvas");
   const start = element("reference-start");
   const end = element("reference-end");
@@ -24,6 +27,9 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   let fileName;
   let loadRequest = 0;
   let drag;
+  let scrubbing = false;
+  let peakJob;
+  let downbeatJob;
 
   function feedback(text, failed = false) {
     message.textContent = text;
@@ -44,11 +50,22 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
     remove.disabled = crop.disabled;
   }
 
-  function draw() {
+  async function draw(current) {
     const graphics = canvas.getContext("2d");
     const { width, height } = canvas;
-    const peaks = referencePeaks(clip, width);
     graphics.clearRect(0, 0, width, height);
+    const job = new AbortController();
+    peakJob = job;
+    let peaks;
+    try {
+      ({ peaks } = await analyzeAudio("peaks", referenceStereo(current, true), current.buffer.sampleRate,
+        { bins: width, signal: job.signal }));
+    } catch {
+      if (!job.signal.aborted) feedback("无法绘制波形，仍可使用时间轴试听。", true);
+      return;
+    } finally {
+      if (peakJob === job) peakJob = undefined;
+    }
     graphics.fillStyle = "#4f655f";
     graphics.fillRect(0, height / 2 - 0.5, width, 1);
     graphics.fillStyle = "#95dfc2";
@@ -64,12 +81,19 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   }
 
   function setClip(next) {
+    peakJob?.abort();
+    downbeatJob?.abort();
     drag = undefined;
+    if (scrubbing) {
+      scrubbing = false;
+      onSeekEnd(false);
+    }
     clip = next;
     player.hidden = !clip;
     if (clip) {
       const duration = clipDuration(clip);
       for (const input of [start, end, downbeat]) input.max = String(duration);
+      position.max = String(duration);
       start.value = "0";
       end.value = "0";
       undo.disabled = undoStack.length === 0;
@@ -77,7 +101,7 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
       element("reference-duration").value = duration.toFixed(2) + " 秒";
       updateAnchor();
       updateSelection();
-      draw();
+      void draw(clip);
     }
     onChange(true);
   }
@@ -110,9 +134,16 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
     onChange(false);
   }
 
-  function suggestDownbeat() {
+  async function suggestDownbeat() {
+    if (!clip) return;
+    const current = clip;
+    const detect = element("reference-detect-downbeat");
+    const job = new AbortController();
+    downbeatJob = job;
+    detect.disabled = true;
     try {
-      const second = onDetectDownbeat?.(clip);
+      const second = await onDetectDownbeat(current, job.signal);
+      if (current !== clip) return;
       if (!Number.isFinite(second)) {
         feedback("没有找到稳定的节拍起点，请手动填写首拍秒数。", true);
         return;
@@ -120,7 +151,10 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
       setDownbeat(second);
       feedback(`已建议首拍 ${second.toFixed(2)} 秒，可试听后微调。`);
     } catch (error) {
-      feedback(error.message, true);
+      if (current === clip) feedback(error.message, true);
+    } finally {
+      downbeatJob = undefined;
+      detect.disabled = false;
     }
   }
 
@@ -178,21 +212,46 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
   downbeat.addEventListener("change", () => setDownbeat(downbeat.valueAsNumber));
   volume.addEventListener("input", () => onGain(gain()));
   mute.addEventListener("change", () => onGain(gain()));
+  function scrubTo(time) {
+    if (!clip) return;
+    onSeek(time - clip.downbeat / clip.buffer.sampleRate);
+    if (!scrubbing) onSeekEnd();
+  }
+  position.addEventListener("pointerdown", (event) => {
+    if (event.button === 0) scrubbing = true;
+  });
+  position.addEventListener("input", () => scrubTo(position.valueAsNumber));
+  function finishSeek() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    onSeekEnd();
+  }
+  window.addEventListener("pointerup", finishSeek);
+  window.addEventListener("pointercancel", finishSeek);
+  window.addEventListener("blur", finishSeek);
   waveform.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || drag) return;
-    drag = { id: event.pointerId, first: frameAt(event.clientX) };
+    if (event.button !== 0 || drag || !clip) return;
+    const seeking = event.target.classList.contains("reference-playhead");
+    drag = { id: event.pointerId, first: frameAt(event.clientX), seeking };
     waveform.setPointerCapture(event.pointerId);
-    dragSelection(drag.first, drag.first);
+    if (seeking) scrubbing = true;
+    else dragSelection(drag.first, drag.first);
   });
   function moveSelection(event) {
-    if (drag?.id === event.pointerId && clip) dragSelection(drag.first, frameAt(event.clientX));
+    if (drag?.id !== event.pointerId || !clip) return;
+    const frame = frameAt(event.clientX);
+    if (drag.seeking) scrubTo(frame / clip.buffer.sampleRate);
+    else dragSelection(drag.first, frame);
   }
   waveform.addEventListener("pointermove", moveSelection);
   waveform.addEventListener("pointerup", (event) => {
     moveSelection(event);
     if (drag?.id === event.pointerId) drag = undefined;
   });
-  waveform.addEventListener("lostpointercapture", () => { drag = undefined; });
+  waveform.addEventListener("lostpointercapture", () => {
+    if (drag?.seeking) finishSeek();
+    drag = undefined;
+  });
   crop.addEventListener("click", () => edit("crop"));
   remove.addEventListener("click", () => edit("delete"));
   undo.addEventListener("click", () => {
@@ -211,8 +270,10 @@ export function connectReferencePanel(element, { onChange, onGain, onAnalyze, on
     analyzing(active) { analyze.disabled = active; },
     position(second) {
       if (!clip) return;
-      const fraction = Math.min(1, (clip.downbeat + second * clip.buffer.sampleRate) / clip.length);
-      waveform.style.setProperty("--reference-playhead", fraction * 100 + "%");
+      const time = Math.min(clipDuration(clip), clip.downbeat / clip.buffer.sampleRate + second);
+      if (position.valueAsNumber !== time) position.valueAsNumber = time;
+      const fraction = time / clipDuration(clip);
+      playhead.style.setProperty("--reference-playhead", fraction * 100 + "%");
     },
   };
 }

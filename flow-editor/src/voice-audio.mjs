@@ -19,6 +19,29 @@ export function monoBuffer(samples, rate) {
   return { length: samples.length, sampleRate: rate, numberOfChannels: 1, getChannelData: () => samples };
 }
 
+export function analyzeAudio(kind, channels, sampleRate, { signal, ...options } = {}) {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const worker = new Worker(new URL("./audio-analysis-worker.mjs", import.meta.url), { type: "module" });
+    function finish(error, result) {
+      worker.terminate();
+      signal?.removeEventListener("abort", cancel);
+      if (error) reject(error);
+      else resolve(result);
+    }
+    function cancel() { finish(signal.reason); }
+    signal?.addEventListener("abort", cancel, { once: true });
+    worker.onmessage = ({ data }) => finish(data.error && new Error(data.error), data);
+    worker.onerror = () => finish(new Error("后台音频分析无法运行。"));
+    worker.onmessageerror = () => finish(new Error("无法读取后台音频分析结果。"));
+    try {
+      worker.postMessage({ kind, channels, sampleRate, ...options }, channels.map((channel) => channel.buffer));
+    } catch (error) {
+      finish(error);
+    }
+  });
+}
+
 export function waveBlob(samples, rate) {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const data = new DataView(buffer);
