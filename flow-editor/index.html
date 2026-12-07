@@ -19,13 +19,20 @@
         <div class="workspace-header">
           <div>
             <h1 id="editor-title">Flow Editor</h1>
-            <p class="guidance">左键点空格添加，右键点事件删除。拖动事件移动，拖动右缘调整时长。</p>
+            <p class="guidance">左键添加或拖动事件，拖动右缘改时长。右键单击删除，右键拖动框选。点按或拖动标尺定位播放。</p>
           </div>
           <div class="project-controls">
             <label class="tempo"><span>BPM</span><input id="bpm" type="number" min="40" max="240" step="any" value="140" required></label>
+            <button type="button" id="tap-tempo" aria-expanded="false" aria-controls="tap-tempo-mode">敲击测 BPM</button>
             <label class="tempo"><span>小节</span><input id="bars" type="number" min="1" max="16" step="1" value="4" required></label>
             <span class="meter" aria-label="四四拍">4/4</span>
           </div>
+        </div>
+        <div id="tap-tempo-mode" class="controls tap-tempo-mode" role="group" aria-label="敲击测 BPM" tabindex="0" hidden>
+          <span>跟着节拍按空格，Esc 退出。</span>
+          <output id="tap-tempo-status" aria-live="polite">至少敲击三次。</output>
+          <button type="button" id="tap-tempo-reset">重测</button>
+          <button type="button" id="tap-tempo-apply" disabled>应用 BPM</button>
         </div>
         <div class="timeline">
           <div class="transport">
@@ -70,6 +77,7 @@
           <section class="detail-panel" aria-labelledby="event-title">
             <h2 id="event-title">事件</h2>
             <p id="selection-help" class="empty-selection">在时间轴选择一个事件。</p>
+            <button id="remove-selected" type="button" hidden>删除选中事件</button>
             <fieldset id="event-fields" hidden aria-label="选中事件">
               <label>起点（拍）<input id="event-start" type="number" min="0" step="any"></label>
               <label>时长（拍）<input id="event-duration" type="number" min="0" step="any"></label>

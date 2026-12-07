@@ -140,6 +140,27 @@ export function editEvent(project, trackId, eventId, changes) {
     event.id === eventId ? { ...event, ...changes, id: eventId } : event));
 }
 
+export function moveEvents(project, eventIds, delta) {
+  return updateSelectedEvents(project, eventIds, (event) => ({
+    ...event, start_beat: Math.max(0, event.start_beat + delta),
+  }));
+}
+
+export function removeEvents(project, eventIds) {
+  return updateSelectedEvents(project, eventIds, () => undefined);
+}
+
+function updateSelectedEvents(project, eventIds, update) {
+  const tracks = project.tracks.map((track) => {
+    if (!track.events.some(({ id }) => eventIds.has(id))) return track;
+    const events = track.events.map((event) => eventIds.has(event.id) ? update(event) : event)
+      .filter(Boolean)
+      .sort((first, second) => first.start_beat - second.start_beat);
+    return { ...track, events };
+  });
+  return validateProject({ ...project, tracks });
+}
+
 export function removeEvent(project, trackId, eventId) {
   return withEvents(project, trackId, (events) => events.filter((event) => event.id !== eventId));
 }

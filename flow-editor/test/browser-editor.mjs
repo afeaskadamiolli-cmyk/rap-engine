@@ -172,6 +172,74 @@ await withBrowser(async ({ evaluate, send }) => {
   await click("#snap");
   await mouseClick('[data-event-id="d-f2"]');
 
+  await click("#new-project");
+  await change("#bpm", 120);
+  await change("#subdivision", 4);
+  if (!await evaluate("document.querySelector('#snap').checked")) await click("#snap");
+  for (const step of [4, 6, 17]) await mouseClick(`[data-track="flow"] .cell[data-step="${step}"]`);
+  const beforeMarquee = await save();
+  const ids = beforeMarquee.tracks[1].events.map(({ id }) => id);
+  const firstMarqueeNote = `[data-event-id="${ids[0]}"]`;
+  const thirdMarqueeNote = `[data-event-id="${ids[2]}"]`;
+  const selection = () => evaluate(`Array.from(document.querySelectorAll('.note[aria-pressed="true"]'), note => note.dataset.eventId)`);
+  async function marquee() {
+    const first = await coordinates(firstMarqueeNote, 0.2);
+    const last = await coordinates(`[data-event-id="${ids[1]}"]`, 0.9);
+    const start = { x: first.x, y: first.y - 4 };
+    const finish = { x: last.x + 3, y: last.y + 12 };
+    await mouse(start, "mousePressed", 2, "right");
+    await mouse(finish, "mouseMoved", 2, "right");
+    assert.equal(await evaluate("Boolean(document.querySelector('.selection-box'))"), true);
+    await mouse(finish, "mouseReleased", 0, "right");
+    assert.equal(await evaluate("Boolean(document.querySelector('.selection-box'))"), false);
+    assert.deepEqual(await selection(), ids.slice(0, 2));
+  }
+  await marquee();
+  assert.deepEqual(await save(), beforeMarquee);
+  await drag(firstMarqueeNote, 0.55, 0.25);
+  const groupMoved = await save();
+  assert.deepEqual(groupMoved.tracks[1].events.map(({ start_beat }) => start_beat), [1.5, 2, 4.25]);
+  assert.deepEqual(await selection(), ids.slice(0, 2));
+  await pressKey("Delete", "Delete", 46);
+  assert.deepEqual((await save()).tracks[1].events.map(({ id }) => id), [ids[2]]);
+  await pressKey("z", "KeyZ", 90, 2);
+  assert.deepEqual(await save(), groupMoved);
+  await pressKey("z", "KeyZ", 90, 2);
+  assert.deepEqual(await save(), beforeMarquee);
+  await mouseClick(thirdMarqueeNote, "right");
+  assert.deepEqual((await save()).tracks[1].events.map(({ id }) => id), ids.slice(0, 2));
+  await click("#undo");
+  assert.deepEqual(await save(), beforeMarquee);
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const status = () => evaluate("document.querySelector('#tap-tempo-status').value");
+  const tap = () => pressKey(" ", "Space", 32);
+  await click("#tap-tempo");
+  assert.equal(await evaluate("document.activeElement.id"), "tap-tempo-mode");
+  await tap();
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, autoRepeat: true });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+  assert.match(await status(), /1 次/);
+  await wait(450);
+  await tap();
+  await wait(450);
+  await tap();
+  const measured = Number((await status()).split(" ")[0]);
+  assert.ok(measured > 110 && measured < 150, String(measured));
+  assert.equal((await save()).bpm, 120);
+  await pressKey("Delete", "Delete", 46);
+  assert.deepEqual(await save(), beforeMarquee);
+  await click("#tap-tempo-apply");
+  assert.equal((await save()).bpm, measured);
+  assert.equal(await evaluate("document.querySelector('#tap-tempo-mode').hidden"), true);
+  await click("#tap-tempo");
+  await tap();
+  await click("#tap-tempo-reset");
+  assert.match(await status(), /至少敲击三次/);
+  await pressKey("Escape", "Escape", 27);
+  assert.equal(await evaluate("document.activeElement.id"), "tap-tempo");
+  assert.equal(await evaluate("document.querySelector('#tap-tempo-mode').hidden"), true);
+
   if (process.argv[2]) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 880, deviceScaleFactor: 1, mobile: false });
     const target = resolve(process.argv[2]);
@@ -187,5 +255,7 @@ await withBrowser(async ({ evaluate, send }) => {
     refreshRestored: true, v1Import: true, blankProject: true,
     trustedMousePlacement: true, trustedMouseSelection: true, rightClickDeletesFlowAndKick: true,
     rightClickContextMenuSuppressed: true, keyboardDelete: true, keyboardUndo: true,
+    marqueeSelected: 2, groupDrag: true, groupDeleteAndUndo: true,
+    tapTempo: measured, ignoredKeyRepeat: true, isolatedTapMode: true,
   }, null, 2));
 });

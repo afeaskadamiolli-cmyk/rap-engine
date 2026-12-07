@@ -43,7 +43,12 @@ main { max-width: 1328px; margin: 0 auto; padding: 58px 24px 48px; }
 .workspace-header { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
 h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 720; letter-spacing: -.045em; line-height: 1; }
 .guidance { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
-.project-controls { display: flex; align-items: center; gap: 8px; }
+.project-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.project-controls button { min-height: 42px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #1d1c25; color: inherit; white-space: nowrap; cursor: pointer; }
+.tap-tempo-mode { margin: -12px 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; }
+.tap-tempo-mode[hidden] { display: none; }
+.tap-tempo-mode:focus-visible, .ruler-grid:focus-visible { outline: 2px solid #d5c6ff; outline-offset: -2px; }
+#tap-tempo-status { color: var(--flow); }
 .tempo, .meter {
   display: flex;
   align-items: center;
@@ -110,7 +115,7 @@ h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 720; letter-s
 .snap { display: inline-flex; align-items: center; gap: 5px; }
 .snap input { accent-color: var(--flow); }
 .timeline-scroll { overflow: auto; }
-.sequencer { min-width: max(100%, calc(120px + var(--bars, 4) * max(160px, var(--bar-steps, 16) * 13px))); }
+.sequencer { position: relative; min-width: max(100%, calc(120px + var(--bars, 4) * max(160px, var(--bar-steps, 16) * 13px))); }
 .sequence-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); }
 .sequence-row + .sequence-row { border-top: 1px solid var(--line); }
 .ruler-label, .track-label {
@@ -126,7 +131,8 @@ h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 720; letter-s
 }
 .ruler-label { color: var(--muted); font-size: 12px; }
 .ruler-grid, .step-grid { display: grid; grid-template-columns: repeat(var(--bars), minmax(0, 1fr)); }
-.ruler-grid { position: relative; }
+.ruler-grid { position: relative; cursor: col-resize; touch-action: none; user-select: none; }
+.selection-box { position: absolute; z-index: 4; pointer-events: none; border: 1px solid var(--flow); background: #beabfa28; }
 .playback-range, .playhead { pointer-events: none; position: absolute; top: 0; bottom: 0; z-index: 3; }
 .playback-range { left: var(--range-start); width: var(--range-length); border-bottom: 2px solid #a98ce1; }
 .playhead { left: min(calc(100% - 2px), var(--playhead)); width: 2px; background: #f1eafa; opacity: .85; }
@@ -206,6 +212,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .timeline-scrol
 .detail-panel .text-field { flex: 1; min-width: 110px; }
 .detail-panel .text-field input { width: 100%; }
 .empty-selection { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+#remove-selected { margin-top: 8px; }
 .mixer { grid-column: 1 / -1; }
 .voice-flow { grid-column: 1 / -1; }
 .voice-controls { margin-top: 12px; }
