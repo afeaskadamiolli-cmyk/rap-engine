@@ -6,6 +6,7 @@ import {
 import { trackAudio, voices } from "./sounds.mjs";
 import { createTransport, playbackPlan } from "./transport.mjs";
 import { connectVoicePanel } from "./voice-panel.mjs";
+import { patternEvents, patternPresets } from "./patterns.mjs";
 
 const names = { kick: "Kick", hi_hat: "Hi-hat", snare: "Snare" };
 const saveKey = "rapengine.flow.project.v1";
@@ -654,6 +655,17 @@ function listen() {
   for (const id of ["loop", "loop-start", "loop-end"]) $(id).addEventListener("change", changeRange);
   bpm.addEventListener("change", () => commit((project) => setBpm(project, bpm.valueAsNumber)));
   bars.addEventListener("change", () => commit((project) => setBars(project, bars.valueAsNumber)));
+  $("apply-pattern").addEventListener("click", () => {
+    const trackId = $("pattern-track").value;
+    const pattern = patternPresets[trackId].find(({ id }) => id === $("pattern-preset").value);
+    commit((project) => {
+      const events = patternEvents(pattern, project.bars);
+      const tracks = project.tracks.some(({ id }) => id === trackId)
+        ? project.tracks.map((track) => track.id === trackId ? { ...track, events } : track)
+        : [...project.tracks, { id: trackId, instrument: trackId === "flow" ? "hi_hat" : "kick", events }];
+      return validateProject({ ...project, tracks });
+    });
+  });
   subdivisionInput.addEventListener("change", renderGrid);
   $("undo").addEventListener("click", () => travel("undo"));
   $("redo").addEventListener("click", () => travel("redo"));
